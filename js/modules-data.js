@@ -84,10 +84,13 @@
       slug: "04-preprocessing",
       number: "04",
       title: "Pre-processing",
-      status: "placeholder",
+      status: "active",
       summary:
-        "Trim adapters and low-quality bases, and re-check quality after cleaning.",
-      exerciseIds: [],
+        "Turn the raw-read QC into justified preprocessing decisions, test them on GH4, and scale up reproducibly to all 13 libraries after a supervisor checkpoint.",
+      exerciseIds: [
+        "m4-ex01", "m4-ex02", "m4-ex03", "m4-ex04", "m4-ex05", "m4-ex06",
+        "m4-ex07", "m4-ex08", "m4-ex09", "m4-ex10", "m4-ex11",
+      ],
     },
     {
       id: 5,

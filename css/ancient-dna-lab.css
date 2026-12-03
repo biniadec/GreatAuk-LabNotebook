@@ -1,0 +1,153 @@
+/* Ancient DNA Lab — reusable teaching component (Module 04 v3).
+   Uses the Great Auk palette; every colour cue is paired with a non-colour cue. */
+
+.adna-lab {
+  --lab-ice: #eef5fa;
+  --lab-ice-mid: #dfeaf2;
+  --lab-white: #ffffff;
+  --lab-navy: #0b2942;
+  --lab-accent: #2f6690;
+  --lab-accent-dark: #1c4e6e;
+  --lab-text: #16293b;
+  --lab-muted: #51677d;
+  --lab-border: #c9d9e3;
+  --lab-genomic-bg: #dfeaf2;
+  --lab-genomic-fg: #0b2942;
+  --lab-adapter-bg: #f8ecdf;
+  --lab-adapter-fg: #7a4a1f;
+  --lab-adapter-line: #a9682c;
+  --lab-ok: #27785a;
+  --lab-ok-bg: #e4f3ee;
+  --lab-warn: #975d27;
+  --lab-warn-bg: #f8ecdf;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--lab-text);
+  background: var(--lab-white);
+  border: 1px solid var(--lab-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(11, 41, 66, 0.07);
+  max-width: 920px;
+}
+
+.adna-lab * { box-sizing: border-box; }
+
+.adna-lab__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; margin-bottom: 0.6rem; }
+.adna-lab__title { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 1.15rem; margin: 0; color: var(--lab-navy); }
+.adna-lab__badge {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--lab-accent-dark); background: var(--lab-ice); border: 1px dashed var(--lab-accent);
+  border-radius: 999px; padding: 0.15rem 0.6rem;
+}
+.adna-lab__intro { margin: 0 0 0.8rem; font-size: 0.92rem; line-height: 1.5; color: var(--lab-muted); }
+
+.adna-lab__section { border-top: 1px solid var(--lab-border); padding-top: 0.75rem; margin-top: 0.75rem; }
+.adna-lab__section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.adna-lab__label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
+.adna-lab__hint { font-size: 0.85rem; color: var(--lab-muted); margin: 0.3rem 0 0; line-height: 1.45; }
+
+.adna-lab__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.adna-lab input[type="range"] { flex: 1 1 220px; min-width: 0; accent-color: var(--lab-accent); height: 1.8rem; }
+.adna-lab__value { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 4.5rem; }
+
+.adna-lab button {
+  font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  color: var(--lab-accent-dark); background: var(--lab-white);
+  border: 1px solid var(--lab-accent); border-radius: 8px; padding: 0.4rem 0.75rem; min-height: 2.25rem;
+}
+.adna-lab button:hover { background: var(--lab-ice); }
+.adna-lab button.is-primary { background: var(--lab-accent); color: #fff; }
+.adna-lab button.is-primary:hover { background: var(--lab-accent-dark); }
+.adna-lab button[aria-pressed="true"] { background: var(--lab-navy); color: #fff; border-color: var(--lab-navy); }
+.adna-lab button:disabled { opacity: 0.55; cursor: not-allowed; }
+.adna-lab :focus-visible { outline: 3px solid var(--lab-accent); outline-offset: 2px; }
+
+/* molecule diagram */
+.adna-lab__svg { width: 100%; height: auto; display: block; margin: 0.25rem 0 0.4rem; }
+.adna-lab__legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.82rem; color: var(--lab-muted); margin: 0; padding: 0; list-style: none; }
+.adna-lab__swatch { display: inline-block; width: 0.95rem; height: 0.7rem; border-radius: 3px; vertical-align: -0.05rem; margin-right: 0.3rem; border: 1px solid var(--lab-border); }
+.adna-lab__swatch--primer { background: #9fb3c4; }
+.adna-lab__swatch--insert { background: var(--lab-accent); }
+.adna-lab__swatch--adapter { background: var(--lab-adapter-line); background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.55) 3px 5px); }
+.adna-lab__swatch--read { background: var(--lab-navy); height: 0.3rem; vertical-align: 0.15rem; }
+
+/* read strip */
+.adna-lab__status { font-size: 0.88rem; font-variant-numeric: tabular-nums; margin: 0.2rem 0 0.4rem; }
+.adna-lab__strip {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9rem; line-height: 1; display: flex; flex-wrap: wrap; gap: 2px 0; padding: 0.5rem;
+  background: var(--lab-ice); border: 1px solid var(--lab-border); border-radius: 8px;
+}
+.adna-lab__cell { display: inline-block; width: 1.15em; padding: 0.28em 0; text-align: center; border-bottom: 2px solid transparent; position: relative; }
+.adna-lab__cell.is-pending { color: #9fb3c4; }
+.adna-lab__cell.is-neutral { background: var(--lab-white); }
+.adna-lab__cell.is-genomic { background: var(--lab-genomic-bg); color: var(--lab-genomic-fg); border-bottom-color: var(--lab-accent); }
+.adna-lab__cell.is-adapter { background: var(--lab-adapter-bg); color: var(--lab-adapter-fg); border-bottom: 2px dotted var(--lab-adapter-line); }
+.adna-lab__cell.is-removed { text-decoration: line-through; opacity: 0.7; }
+.adna-lab__cell.is-tick::before { content: attr(data-pos); position: absolute; top: -1.05em; left: 0; font-size: 0.62rem; color: var(--lab-muted); }
+.adna-lab__strip.has-ticks { padding-top: 1.15rem; row-gap: 1.1rem; }
+.adna-lab__cell.cut-after { box-shadow: 3px 0 0 0 var(--lab-navy); z-index: 1; }
+.adna-lab__strip.cut-at-start .adna-lab__cell:first-child { box-shadow: -3px 0 0 0 var(--lab-navy); }
+
+.adna-lab__ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--lab-adapter-bg); color: var(--lab-adapter-fg); padding: 0.05rem 0.3rem; border-radius: 4px; border-bottom: 2px dotted var(--lab-adapter-line); }
+
+.adna-lab__feedback { margin-top: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.92rem; line-height: 1.5; border-left: 4px solid transparent; }
+.adna-lab__feedback:empty { display: none; }
+.adna-lab__feedback.is-ok { background: var(--lab-ok-bg); border-left-color: var(--lab-ok); }
+.adna-lab__feedback.is-off { background: var(--lab-warn-bg); border-left-color: var(--lab-warn); }
+.adna-lab__feedback strong { display: block; margin-bottom: 0.15rem; }
+
+.adna-lab__verdict { font-weight: 700; }
+.adna-lab__verdict.is-kept { color: var(--lab-ok); }
+.adna-lab__verdict.is-discarded { color: var(--lab-warn); }
+
+.adna-lab__note { font-size: 0.82rem; color: var(--lab-muted); margin: 0.75rem 0 0; line-height: 1.45; }
+.adna-lab .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .adna-lab { padding: 0.8rem; border-radius: 10px; }
+  .adna-lab__strip { font-size: 0.78rem; }
+}
+
+/* ---- v3: progressive stages, collapsible nucleotide view ---- */
+.adna-lab__nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.adna-lab__stage { margin: 0; font-weight: 700; font-size: 0.9rem; color: var(--lab-navy); }
+.adna-lab__seqview { margin-top: 0.3rem; }
+.adna-lab__seqview > summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--lab-accent-dark); padding: 0.3rem 0; }
+.adna-lab__seqview > summary:focus-visible { outline: 3px solid var(--lab-accent); outline-offset: 2px; }
+.adna-lab [hidden] { display: none !important; }
+
+/* ---- v3: Exercise 06 filter comparison ---- */
+.adna-lab__fieldset { border: 0; padding: 0; margin: 0.4rem 0 0.6rem; }
+.adna-lab__fieldset legend { padding: 0; }
+.adna-lab__radio { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.92rem; }
+.adna-lab__radio input { margin-top: 0.25rem; accent-color: var(--lab-accent); width: 1.05rem; height: 1.05rem; flex: none; }
+.adna-lab__swatch--gone { background: #ffffff; background-image: repeating-linear-gradient(-45deg, #9fb3c4 0 2px, transparent 2px 5px); }
+.adna-lab__hist { display: flex; align-items: flex-end; gap: 4px; height: 190px; padding: 0.5rem 0.25rem 0; border-bottom: 1px solid var(--lab-border); margin: 0.4rem 0 0.2rem; }
+.adna-lab__bar { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; }
+.adna-lab__barstack { display: flex; flex-direction: column; border-radius: 3px 3px 0 0; overflow: hidden; min-height: 1px; }
+.adna-lab__barstack .is-kept { background: var(--lab-accent); }
+.adna-lab__barstack .is-adapter { background: var(--lab-adapter-line); background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.55) 3px 5px); }
+.adna-lab__barstack .is-gone { background: #ffffff; background-image: repeating-linear-gradient(-45deg, #9fb3c4 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px #9fb3c4; }
+.adna-lab__barlabel { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) rotate(-50deg); transform-origin: top center; font-size: 0.66rem; color: var(--lab-muted); white-space: nowrap; margin-top: 0.55rem; }
+.adna-lab__hist + .adna-lab__legend { margin-top: 3.6rem; }
+.adna-lab__tablewrap { overflow-x: auto; margin-top: 0.6rem; }
+.adna-lab__table { border-collapse: collapse; font-size: 0.84rem; width: 100%; min-width: 520px; }
+.adna-lab__table th, .adna-lab__table td { border: 1px solid var(--lab-border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+.adna-lab__table thead th { background: var(--lab-ice); font-weight: 600; }
+.adna-lab__table .is-current { background: var(--lab-genomic-bg); font-weight: 700; }
+
+/* ---- v3: Exercise 07 termini diagram (static) ---- */
+.adna-term { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.adna-term__row { border: 1px solid var(--lab-border); border-radius: 10px; padding: 0.6rem 0.7rem; background: var(--lab-white); }
+.adna-term__title { margin: 0 0 0.45rem; font-weight: 700; font-size: 0.92rem; color: var(--lab-navy); }
+.adna-term__strip { display: grid; gap: 0.35rem; }
+.adna-term__strand { display: flex; align-items: center; gap: 0.25rem; font-size: 0.82rem; min-width: 0; }
+.adna-term__strand.is-offset { margin-left: 1.6rem; }
+.adna-term__end { font-weight: 700; color: var(--lab-muted); flex: none; }
+.adna-term__seg { flex: 1 1 auto; min-width: 0; text-align: center; padding: 0.3rem 0.4rem; border-radius: 5px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adna-term__seg.is-dna { background: var(--lab-accent); }
+.adna-term__seg.is-read { background: var(--lab-navy); }
+.adna-term__seg.is-adapter { flex: 0 1 5.5rem; background: var(--lab-adapter-line); color: #fff; background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.35) 3px 5px); }
+.adna-term__mark { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 0.8rem; color: var(--lab-adapter-fg); background: var(--lab-adapter-bg); border: 1px dashed var(--lab-adapter-line); border-radius: 4px; padding: 0.15rem 0.3rem; }
+.adna-term__case { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--lab-muted); }
