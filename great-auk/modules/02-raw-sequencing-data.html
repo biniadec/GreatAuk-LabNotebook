@@ -384,20 +384,29 @@
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>
-              You can browse ENA records through its web interface, but for anything you intend to record
-              in a manifest, its <strong>filereport API</strong> is more reproducible than copying numbers
-              off a webpage by hand — the same philosophy as downloading by accession in Module 01.
+              Explore the record in ENA's <strong>web interface</strong> first: it shows how the accessions
+              link together (project → sample → experiment → run) and lets you see the data before you
+              download anything. Then capture the same facts with the <strong>filereport API</strong>, which
+              is more reproducible than copying numbers off a webpage by hand — the same philosophy as
+              downloading by accession in Module 01. The two should agree; checking that they do is part
+              of the exercise.
             </p>
           </div>
           <div class="exercise-block">
             <span class="block-label">Task</span>
-            <p>
-              Using the <a href="https://www.ebi.ac.uk/ena/browser/view/PRJNA1228327" target="_blank" rel="noopener">ENA browser page for PRJNA1228327</a>
-              and the filereport API, build your own table recording: the BioProject and BioSample
-              accessions, the specimen's voucher/locality/collection date, and for <strong>each of the 13
-              runs</strong> — run accession, experiment accession, library name, platform, layout, read
-              count, base count, FASTQ file size, and MD5 checksum.
-            </p>
+            <p><strong>Part A — in the browser:</strong></p>
+            <ol>
+              <li>Open the <a href="https://www.ebi.ac.uk/ena/browser/view/PRJNA1228327" target="_blank" rel="noopener">ENA page for BioProject PRJNA1228327</a> and note the project title and accession.</li>
+              <li>Find the table of read files. Count the runs, and use the table's column selection to show library name, layout, read count, FASTQ file size and MD5 if they aren't visible.</li>
+              <li>Compare the runs: which has the fewest reads and the smallest file, and which the most? Does file size go up with read count?</li>
+              <li>Open the run record for <a href="https://www.ebi.ac.uk/ena/browser/view/SRR32500061" target="_blank" rel="noopener">SRR32500061</a>: confirm its library name (GH4), layout, read count, FASTQ download link and MD5.</li>
+              <li>Open the <a href="https://www.ebi.ac.uk/ena/browser/view/SAMN47047800" target="_blank" rel="noopener">BioSample SAMN47047800</a> record and note the specimen's voucher, locality and collection date. If a field isn't given, record "not provided" rather than guessing.</li>
+            </ol>
+            <p><strong>Part B — reproducibly, with the API:</strong> save the filereport for all 13 runs to
+              <code>metadata/ena_filereport.tsv</code> (the file Exercise 9's download script reads), then build
+              your own table of: BioProject and BioSample accessions, the specimen's voucher/locality/collection
+              date, and for <strong>each of the 13 runs</strong> — run accession, experiment accession, library
+              name, platform, layout, read count, base count, FASTQ file size, and MD5 checksum.</p>
           </div>
           <div class="exercise-block">
             <span class="block-label hint">Hint</span>
@@ -407,14 +416,18 @@
             <details class="reveal">
               <summary>Show command</summary>
               <div class="reveal-body">
-                <div class="command-block" data-command="curl -s 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1228327&result=read_run&fields=run_accession,experiment_accession,library_name,library_layout,instrument_platform,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes&format=tsv'"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>curl -s 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1228327&result=read_run&fields=run_accession,experiment_accession,library_name,library_layout,instrument_platform,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes&format=tsv'</div>
-                <p>This prints a tab-separated table with one header row and one row per run — redirect it to a file (<code>&gt; ena_filereport.tsv</code>) and use it directly, rather than retyping anything by hand. Record the result in your notes below.</p>
+                <div class="command-block" data-command="mkdir -p metadata
+curl -s 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1228327&result=read_run&fields=run_accession,experiment_accession,library_name,library_layout,instrument_platform,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes&format=tsv' &gt; metadata/ena_filereport.tsv
+column -t -s $'\t' metadata/ena_filereport.tsv | less -S"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>mkdir -p metadata
+curl -s 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1228327&amp;result=read_run&amp;fields=run_accession,experiment_accession,library_name,library_layout,instrument_platform,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes&amp;format=tsv' &gt; metadata/ena_filereport.tsv
+column -t -s $'\t' metadata/ena_filereport.tsv | less -S</div>
+                <p>This saves a tab-separated table with one header row and one row per run to <code>metadata/ena_filereport.tsv</code> — the exact file Exercise 9's download script reads — so you use it directly rather than retyping anything by hand. The last line shows it as aligned columns (press <code>q</code> to quit). Record the result in your notes below.</p>
               </div>
             </details>
           </div>
           <div class="exercise-block">
             <span class="block-label check">Check yourself</span>
-            <p>Does the BioSample accession differ across any of the 13 runs, or is it identical for all of them? What does that tell you, on its own, about how many individual birds this project sequenced?</p>
+            <p>Does the BioSample accession differ across any of the 13 runs, or is it identical for all of them? What does that tell you, on its own, about how many individual birds this project sequenced? And do the browser and the API give exactly the same read count, file size and MD5 for SRR32500061?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your full 13-row table goes here (or a note on where you saved it)…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
           <div class="completion-row"><input type="checkbox" id="complete-m2-ex07" data-role="complete-checkbox" /><label for="complete-m2-ex07">Mark this exercise complete</label></div>
@@ -517,7 +530,7 @@ cat > download_all.sh <<'EOF'
 tail -n +2 metadata/ena_filereport.tsv | while IFS=$'\t' read -r run exp lib layout plat rc bc url md5 bytes; do
   mkdir -p raw_reads/great_auk/$run
   wget -q -O raw_reads/great_auk/$run/$(basename $url) https://$url
-  echo $md5  raw_reads/great_auk/$run/$(basename $url) | md5sum -c -
+  echo &quot;$md5  raw_reads/great_auk/$run/$(basename $url)&quot; | md5sum -c -
 done
 EOF
 
@@ -548,7 +561,7 @@ cat > download_all.sh &lt;&lt;'EOF'
 tail -n +2 metadata/ena_filereport.tsv | while IFS=$'\t' read -r run exp lib layout plat rc bc url md5 bytes; do
   mkdir -p raw_reads/great_auk/$run
   wget -q -O raw_reads/great_auk/$run/$(basename $url) https://$url
-  echo $md5  raw_reads/great_auk/$run/$(basename $url) | md5sum -c -
+  echo &quot;$md5  raw_reads/great_auk/$run/$(basename $url)&quot; | md5sum -c -
 done
 EOF
 
@@ -667,7 +680,7 @@ zcat raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz | head -n 8</div>
                       <tr><th>lib_12</th><td>SRR32500070</td><td>SRX27812603</td><td>SRR32500070.fastq.gz</td><td>9.03 GB</td><td><code>815bec12...e046e16069</code></td></tr>
                       <tr><th>lib_15</th><td>SRR32500069</td><td>SRX27812604</td><td>SRR32500069.fastq.gz</td><td>10.58 GB</td><td><code>9c8fb1ec...97779f176</code></td></tr>
                       <tr><th>lib_20</th><td>SRR32500065</td><td>SRX27812608</td><td>SRR32500065.fastq.gz</td><td>5.70 GB</td><td><code>75ae45d8...56020d1b</code></td></tr>
-                      <tr><th>lib2_13</th><td>SRR32500067</td><td>SRX27812606</td><td>SRR32500067.fastq.gz</td><td>2.65 GB</td><td><code>7de15591...9478241</code></td></tr>
+                      <tr><th>lib2_13</th><td>SRR32500067</td><td>SRX27812606</td><td>SRR32500067.fastq.gz</td><td>2.65 GB</td><td><code>7de1559a...b9478241</code></td></tr>
                       <tr><th>lib2_17</th><td>SRR32500066</td><td>SRX27812607</td><td>SRR32500066.fastq.gz</td><td>27.36 GB</td><td><code>9d4ef672...e983894</code></td></tr>
                     </tbody>
                   </table>
