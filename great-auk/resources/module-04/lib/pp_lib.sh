@@ -7,6 +7,8 @@
 #   pp_status  RUN LIB         -> prints DONE | ABSENT | STALE: why | INCONSISTENT: why
 #                                 exit 0 = DONE, 10 = ABSENT, 20 = STALE, 30 = INCONSISTENT, 2 = usage/config
 #   pp_process RUN LIB RAW_MD5 -> processes one run unless already DONE; never overwrites
+#   pp_require_approval RECORD -> exit 0 only if a SUPERVISOR-owned approval record names the
+#                                 SHA-256 of the current config (13-library array job, Exercise 11)
 #
 # Output layout for each run (one folder per run, library identity in every name):
 #   processed_reads/great_auk/<RUN>/<RUN>_<LIB>.processed.fastq.gz     the processed reads
@@ -89,12 +91,51 @@ pp_status() (
   echo "DONE"; exit 0
 )
 
+# ---- supervisor approval (Exercise 10 -> Exercise 11) -----------------------------------------
+# The approval is NOT something the student writes. The supervisor creates a small record, in a
+# folder the supervisor owns and the student can only read:
+#   config_sha256 <TAB> sha256 of the approved metadata/preprocessing_config.sh
+#   approved_by   <TAB> supervisor's name
+#   approved_on   <TAB> YYYY-MM-DD
+# The array job refuses to start unless that record exists, is not owned by or writable by the
+# person running the job, and names exactly the config in use. Changing the config afterwards
+# (even a comment) breaks the match: a new approval is needed. This prevents accidental or
+# self-declared approval; it cannot stop someone who deliberately edits their own job script,
+# but provenance.tsv then lacks the approval rows, which the handover manifest shows.
+# PP_TEST_AS_UID exists only so the local test suite can simulate "someone else owns this".
+pp_require_approval() (
+  set -u -o pipefail
+  [ $# -eq 1 ] || { _pp_err "usage: pp_require_approval APPROVAL_RECORD"; exit 2; }
+  rec=$1
+  case "$rec" in ''|*__[A-Z]*__*) _pp_err "STOP: no supervisor approval record given (your supervisor tells you its path after Exercise 10)"; exit 2 ;; esac
+  { [ -f "$rec" ] && [ -r "$rec" ]; } || { _pp_err "STOP: supervisor approval record not found or not readable: $rec"; exit 1; }
+  me=${PP_TEST_AS_UID:-$(id -u)}
+  dir=$(dirname -- "$rec")
+  if [ -n "$(find "$rec" "$dir" -prune -user "$me" 2>/dev/null)" ]; then
+    _pp_err "STOP: the approval record $rec (or its folder) belongs to you; only your supervisor can create it"; exit 1
+  fi
+  if [ -w "$rec" ] || [ -w "$dir" ]; then
+    _pp_err "STOP: you can write to the approval record $rec or its folder; it must be read-only for you"; exit 1
+  fi
+  _pp_load_config || exit 2
+  want=$(_pp_prov "$rec" config_sha256); by=$(_pp_prov "$rec" approved_by); on=$(_pp_prov "$rec" approved_on)
+  [ -n "$want" ] && [ -n "$by" ] && [ -n "$on" ] \
+    || { _pp_err "STOP: approval record $rec must contain config_sha256, approved_by and approved_on"; exit 1; }
+  [ "$want" = "$PP_CONFIG_SHA" ] || {
+    _pp_err "STOP: $PP_CONFIG is not the approved version (its SHA-256 is $PP_CONFIG_SHA; the supervisor approved $want). Nothing was processed."; exit 1; }
+  echo "APPROVED: config $PP_CONFIG_SHA, approved by $by on $on ($rec)"
+)
+
 pp_process() (
   set -euo pipefail
   [ $# -eq 3 ] || { _pp_err "usage: pp_process RUN LIB RAW_MD5"; exit 2; }
   RUN=$1 LIB=$2 RAW_MD5=$3
   case "$RAW_MD5" in [0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;; *) _pp_err "RAW_MD5 does not look like an MD5: '$RAW_MD5'"; exit 2 ;; esac
   _pp_load_config || exit 2
+  if [ -n "${PP_APPROVAL_RECORD:-}" ]; then
+    approval=$(pp_require_approval "$PP_APPROVAL_RECORD") || exit 1
+    echo "$approval"
+  fi
   _pp_paths "$RUN" "$LIB"
   IN="$PP_RAW/$RUN/$RUN.fastq.gz"
 
@@ -136,6 +177,11 @@ pp_process() (
     printf 'config_sha256\t%s\n' "$PP_CONFIG_SHA"
     printf 'job_id\t%s\n' "${SLURM_JOB_ID:-interactive}${SLURM_ARRAY_TASK_ID:+_$SLURM_ARRAY_TASK_ID}"
     printf 'finished\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    if [ -n "${PP_APPROVAL_RECORD:-}" ]; then
+      printf 'approval_record\t%s\n' "$PP_APPROVAL_RECORD"
+      printf 'approved_by\t%s\n' "$(_pp_prov "$PP_APPROVAL_RECORD" approved_by)"
+      printf 'approved_on\t%s\n' "$(_pp_prov "$PP_APPROVAL_RECORD" approved_on)"
+    fi
   } > "$DIR/provenance.tsv"
   touch "$DIR/.done"
   echo "DONE: $FINAL ($counts; md5 $out_md5)"

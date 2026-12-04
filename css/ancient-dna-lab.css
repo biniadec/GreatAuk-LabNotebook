@@ -123,14 +123,16 @@
 .adna-lab__radio { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.92rem; }
 .adna-lab__radio input { margin-top: 0.25rem; accent-color: var(--lab-accent); width: 1.05rem; height: 1.05rem; flex: none; }
 .adna-lab__swatch--gone { background: #ffffff; background-image: repeating-linear-gradient(-45deg, #9fb3c4 0 2px, transparent 2px 5px); }
-.adna-lab__hist { display: flex; align-items: flex-end; gap: 4px; height: 190px; padding: 0.5rem 0.25rem 0; border-bottom: 1px solid var(--lab-border); margin: 0.4rem 0 0.2rem; }
+.adna-lab__hist { display: flex; align-items: flex-end; gap: 4px; height: 190px; padding: 0.5rem 0.25rem 0 2.6rem; border-bottom: 1px solid var(--lab-border); margin: 0.4rem 0 0.2rem; }
 .adna-lab__bar { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; }
 .adna-lab__barstack { display: flex; flex-direction: column; border-radius: 3px 3px 0 0; overflow: hidden; min-height: 1px; }
 .adna-lab__barstack .is-kept { background: var(--lab-accent); }
 .adna-lab__barstack .is-adapter { background: var(--lab-adapter-line); background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.55) 3px 5px); }
 .adna-lab__barstack .is-gone { background: #ffffff; background-image: repeating-linear-gradient(-45deg, #9fb3c4 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px #9fb3c4; }
-.adna-lab__barlabel { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) rotate(-50deg); transform-origin: top center; font-size: 0.66rem; color: var(--lab-muted); white-space: nowrap; margin-top: 0.55rem; }
-.adna-lab__hist + .adna-lab__legend { margin-top: 3.6rem; }
+/* Each label ENDS under its bar and runs down to the left, so no label can stick out past the
+   right edge on narrow screens; the chart's left padding leaves room for the first label. */
+.adna-lab__barlabel { position: absolute; top: 100%; right: 50%; transform: rotate(-45deg); transform-origin: top right; font-size: 0.66rem; color: var(--lab-muted); white-space: nowrap; margin-top: 0.45rem; }
+.adna-lab__hist + .adna-lab__legend { margin-top: 5.4rem; }
 .adna-lab__tablewrap { overflow-x: auto; margin-top: 0.6rem; }
 .adna-lab__table { border-collapse: collapse; font-size: 0.84rem; width: 100%; min-width: 520px; }
 .adna-lab__table th, .adna-lab__table td { border: 1px solid var(--lab-border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }

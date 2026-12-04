@@ -2439,3 +2439,22 @@ body:not(.auth-ready) .app-shell {
 
 .m4-lab-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; }
 .m4-lab-mount { margin-top: 0.6rem; }
+
+/* Module 04 student preview: practical exercises awaiting dataset/HPC verification. */
+.m4-tag.pending { color: #6b4e00; background: #fff4d6; }
+.m4-availability {
+  border: 1px dashed var(--warning);
+  background: var(--warning-light);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  margin: 0 0 1rem;
+}
+.m4-availability p { margin: 0.25rem 0; }
+.command-block.is-preview {
+  background: var(--ice-mid);
+  color: var(--text);
+  border: 1px dashed var(--line-faint);
+  padding-right: 1rem;
+}
+.exercise[data-availability="pending"] .completion-row label { color: var(--text-muted); }
+.supervisor-lock-status { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.6rem; }

@@ -1,16 +1,17 @@
-# metadata/preprocessing_config.sh — the APPROVED preprocessing settings (template, v3).
+# metadata/preprocessing_config.sh — your preprocessing settings as code (template, v3.1).
 #
-# Copy to metadata/preprocessing_config.sh and fill it in from your decision record:
-#   - for the GH4 run (Exercise 08) with your provisional settings, APPROVED_BY="provisional, before Exercise 10";
-#   - after the Exercise 10 checkpoint, with the approved settings and the supervisor's name and date.
+# Copy to metadata/preprocessing_config.sh and fill it in from your decision record (Exercise 08).
 # This file IS the workflow: its checksum is recorded with every processed library, and
 # pp_lib.sh reports outputs made with a different version of it as STALE instead of reusing
 # them. Every placeholder (a NAME between double underscores, below) and the edit-me line in
 # run_tool() must be replaced; pp_lib.sh refuses to run while any remain. (This header is
 # worded so that it never trips that check itself: keep the comments as they are.)
+#
+# Approval is NOT written in this file. After the Exercise 10 checkpoint your supervisor records
+# the SHA-256 of this exact file in an approval record they own; the 13-library job checks it.
+# If the settings are approved unchanged, leave this file exactly as it is (GH4 then stays DONE).
+# Any edit, even to a comment, changes the checksum and needs a new approval.
 
-APPROVED_BY="__SUPERVISOR_NAME__"
-APPROVED_ON="__APPROVAL_DATE__"          # YYYY-MM-DD
 DECISION_RECORD="metadata/preprocessing_decisions.md"
 
 # Environment modules to load (check names and versions with `module avail` on Mjolnir).
