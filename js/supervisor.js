@@ -383,12 +383,22 @@
   // longer count towards completion: nobody can complete them any more.
   const countedModules = () => activeModules.filter((m) => !m.archived);
 
+  // Exercises a module lists as pending (awaiting dataset/HPC verification) or needing the
+  // supervisor's approval: shown with their status, never counted towards completion.
+  const lockedIds = (m) => new Set([...(m.pendingExerciseIds || []), ...(m.approvalExerciseIds || [])]);
+  const countableIds = (m) => { const l = lockedIds(m); return m.exerciseIds.filter((id) => !l.has(id)); };
+  function lockLabel(m, id) {
+    if ((m.approvalExerciseIds || []).includes(id)) return "Awaiting verification · then supervisor-approved config required";
+    if ((m.pendingExerciseIds || []).includes(id)) return "Awaiting dataset/HPC verification · can't be completed yet";
+    return "";
+  }
+
   function rosterCompletedCount(userId) {
     const rows = progressByUser.get(userId);
     if (!rows || activeModules.length === 0) return 0;
     let count = 0;
     for (const mod of countedModules()) {
-      for (const exId of mod.exerciseIds) {
+      for (const exId of countableIds(mod)) {
         const row = rows.get(exId);
         if (row && row.completed) count++;
       }
@@ -408,7 +418,7 @@
   }
 
   function totalExerciseCount() {
-    return countedModules().reduce((sum, m) => sum + m.exerciseIds.length, 0);
+    return countedModules().reduce((sum, m) => sum + countableIds(m).length, 0);
   }
 
   function renderRoster() {
@@ -582,8 +592,10 @@
     let html = "";
 
     for (const mod of modulesToShow) {
-      const total = mod.exerciseIds.length;
-      const completedCount = mod.exerciseIds.filter((id) => {
+      const counted = countableIds(mod);
+      const pendingCount = mod.exerciseIds.length - counted.length;
+      const total = counted.length;
+      const completedCount = counted.filter((id) => {
         const row = rowsMap.get(id);
         return row && row.completed;
       }).length;
@@ -596,7 +608,8 @@
           const content = exerciseContentCache.get(exId);
           const number = content ? content.number : "";
           const title = content ? content.title : exId;
-          const isComplete = Boolean(row && row.completed);
+          const lock = lockLabel(mod, exId);
+          const isComplete = Boolean(row && row.completed) && !lock;
           const blocksHtml = content
             ? content.blocks
                 .map(
@@ -618,6 +631,7 @@
                 <div class="exercise-title"><span class="exercise-number">${escapeHtml(number)}</span><h3>${escapeHtml(title)}</h3></div>
                 <span class="exercise-complete-badge">✓ Complete</span>
               </div>
+              ${lock ? `<p class="supervisor-lock-status" data-role="exercise-lock"><span class="m4-tag pending">Pending</span> ${escapeHtml(lock)}</p>` : ""}
               ${blocksHtml}
               <p class="supervisor-response-label">Student's response:</p>
               ${notesHtml}
@@ -631,7 +645,7 @@
       html += `
         <div class="module-progress-heading">
           <h2>Module ${mod.number} — ${escapeHtml(mod.title)}${mod.archived ? ' <span class="archived-tag">Archived original · read-only</span>' : ""}</h2>
-          <span class="progress-count">${completedCount} / ${total} complete</span>
+          <span class="progress-count">${completedCount} / ${total} complete${pendingCount ? ` · ${pendingCount} awaiting verification` : ""}</span>
         </div>
         ${exerciseRowsHtml}`;
     }

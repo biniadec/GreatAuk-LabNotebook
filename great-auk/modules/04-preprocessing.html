@@ -7,8 +7,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/holobase-icon-32.png" />
   <link rel="apple-touch-icon" href="../../assets/holobase-icon-180.png" />
   <title>Module 04 — Pre-processing | Great Auk</title>
-  <meta name="description" content="Trim adapters and low-quality bases, and re-check quality after cleaning." />
-  <link rel="stylesheet" href="../../css/styles.css?v=holobase-3" />
+  <meta name="description" content="Turn raw-read QC into justified preprocessing decisions, test them on GH4, and scale up reproducibly after a supervisor checkpoint." />
+  <link rel="stylesheet" href="../../css/styles.css?v=holobase-5" />
+  <link rel="stylesheet" href="../../css/ancient-dna-lab.css?v=holobase-5" />
 </head>
 <body data-active-nav="module-04">
 
@@ -55,7 +56,7 @@
           <span class="nav-icon" data-icon="module-03"></span><span class="nav-number">03</span> Raw Read QC
         </a>
         <a href="../modules/04-preprocessing.html" class="nav-link" data-nav="module-04">
-          <span class="nav-icon" data-icon="module-04"></span><span class="nav-number">04</span> Pre-processing<span class="nav-tag">soon</span>
+          <span class="nav-icon" data-icon="module-04"></span><span class="nav-number">04</span> Pre-processing
         </a>
         <a href="../modules/05-prepare-reference.html" class="nav-link" data-nav="module-05">
           <span class="nav-icon" data-icon="module-05"></span><span class="nav-number">05</span> Prepare Reference<span class="nav-tag">soon</span>
@@ -108,29 +109,1092 @@
         <p class="breadcrumb"><a href="../index.html">Home</a> / Module 04</p>
 
         <header class="module-header">
-          <div class="module-eyebrow">Module 04 of 09</div>
+          <div class="module-eyebrow">Module 04 of 10</div>
           <h1>Pre-processing</h1>
-          <p class="module-intro">Trim adapters and low-quality bases, and re-check quality after cleaning.</p>
+          <p class="module-intro">
+            Module 03 told you what the raw Great Auk reads look like. Module 04 decides what to do about
+            it, reproducibly. You start with <strong>one library, GH4 (SRR32500061)</strong>: look at the
+            evidence, test choices on a small pilot, and check what they did. Only after your supervisor
+            has reviewed the results do you apply the same processing to all 13 libraries. The raw FASTQs
+            are never modified.
+          </p>
+          <p class="module-intro">
+            Whether the DNA is authentically ancient, and how damaged it is, can only be assessed on
+            mapped reads, in Modules 06–07. Here the job is not to destroy that evidence.
+          </p>
         </header>
 
-        <div class="card placeholder-module">
-          <span class="status-badge placeholder">Coming soon</span>
-          <h2 style="font-size:1.1rem;">This module hasn't been developed yet</h2>
-          <p style="color:var(--text-muted); max-width:620px;">
-            This module will cover read trimming and filtering to remove adapter sequence and low-quality bases identified in Module 03, and re-running quality control afterwards to confirm the cleaning worked as intended.
-          </p>
-          <p class="placeholder-note">
-            Detailed exercises, concepts, and commands for this module will be added once the
-            scientific workflow for this stage has been finalised with your supervisor — following
-            the same concept / task / hint / solution / check-yourself structure used in
-            <a href="01-reference-genome.html">Module 01</a>.
-          </p>
+        <div class="callout-warning m4-draft-notice" role="note">
+          <strong>Student preview.</strong> The concepts, the Ancient DNA Lab and Exercises 02 and 07
+          are ready to use. The practical exercises are marked
+          <span class="m4-tag pending">Awaiting dataset/HPC verification</span>: read them and prepare in
+          your Notes, but don't run their commands yet, and they can't be marked complete until they
+          have been verified.
+          <ul>
+            <li><strong>No command on this page has been run on Mjolnir.</strong> Every command marked
+              <span class="m4-tag template">Mjolnir template</span> must be checked against the tools,
+              versions, resources and paths actually available there.</li>
+            <li>Names written like <code>__PROJECT_ROOT__</code> are <strong>placeholders</strong>. Their
+              values aren't known yet: they come from Mjolnir, from your own QC, or from decisions you make
+              with your supervisor. Each command block checks them and <strong>stops before doing
+              anything</strong> until they are filled in. A line starting <code>EDIT ME</code> also
+              stops the block.</li>
+            <li>Exercises marked <span class="m4-tag needs-qc">Needs GH4 QC</span> depend on your own
+              FastQC/MultiQC observations from Module 03; nothing here tells you what they show.</li>
+          </ul>
+        </div>
 
-          <div class="placeholder-list">
-            <div class="placeholder-list-item"><span class="dot"></span> Concept &amp; learning objectives — to be added</div>
-            <div class="placeholder-list-item"><span class="dot"></span> Guided exercises — to be added</div>
-            <div class="placeholder-list-item"><span class="dot"></span> Lab notebook prompts — to be added</div>
+        <div class="card objectives-card">
+          <h2>Learning objectives</h2>
+          <ul>
+            <li>Turn your Module 03 QC into specific preprocessing decisions, each justified by evidence</li>
+            <li>Explain adapter read-through, and distinguish read length, sequenced-insert length and original molecule length</li>
+            <li>Run, evaluate and document a pilot, then a full reproducible preprocessing job on GH4</li>
+            <li>Explain which preprocessing choices could erase terminal damage, and avoid them</li>
+            <li>Present the evidence at a supervisor checkpoint before scaling to all 13 libraries</li>
+          </ul>
+        </div>
+
+        <div class="card m4-guide-card">
+          <h2>How this module works</h2>
+          <div class="comparison-table-wrap">
+            <table class="comparison-table">
+              <thead><tr><th>Part of each exercise</th><th>Purpose</th><th>For whom</th></tr></thead>
+              <tbody>
+                <tr><th>Concept</th><td>The few ideas you need to do the exercise</td><td>Everyone, required</td></tr>
+                <tr><th>Deep dive</th><td>Nuances, edge cases and tool differences (closed until you open it)</td><td>Optional</td></tr>
+                <tr><th>Task → Hint → Command → Check yourself → Reflection</th><td>Applying the concept to the real GH4 data</td><td>Everyone, required</td></tr>
+              </tbody>
+            </table>
           </div>
+          <p><strong>Labels</strong></p>
+          <ul class="m4-legend">
+            <li><span class="m4-tag sim">Simulated</span> a synthetic illustration or the Ancient DNA Lab; never Great Auk data</li>
+            <li><span class="m4-tag real">Real data</span> a step performed on the real FASTQs</li>
+            <li><span class="m4-tag checkpoint">Research checkpoint</span> a decision that needs supervisor sign-off</li>
+            <li><span class="m4-tag needs-qc">Needs GH4 QC</span> depends on your own FastQC/MultiQC observations</li>
+            <li><span class="m4-tag tested">Tested locally</span> provided course infrastructure, tested on synthetic data on a laptop (bash 3.2, BSD awk, Apple gzip, GNU md5sum); <strong>not tested on Mjolnir</strong></li>
+            <li><span class="m4-tag template">Mjolnir template</span> must be checked on Mjolnir before use; contains placeholders</li>
+            <li><span class="m4-tag pending">Awaiting dataset/HPC verification</span> a practical exercise that depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources not yet verified. Its commands are shown only as previews (no Copy button), and it can't be marked complete yet.</li>
+          </ul>
+          <p><strong>Ground rules in every practical exercise:</strong> <code>raw_reads/</code> is read-only;
+            nothing overwrites an existing output; a step that fails must stop loudly and never leave a
+            half-written file that looks complete.</p>
+          <p class="placeholder-note">Every command block runs inside <code>( set -euo pipefail … )</code>:
+            a separate subshell that stops at the first error. A STOP or an error inside it ends only that
+            block, never your terminal session.</p>
+        </div>
+
+        <div class="card m4-guide-card" id="m4-resources">
+          <h2>Provided course resources: use them, don't rebuild them</h2>
+          <p>You <strong>use</strong> these files and learn to <strong>read their messages</strong>.
+            Writing or changing them is not part of the course.
+            <span class="m4-tag tested">Tested locally</span> <span class="m4-tag template">Not yet tested on Mjolnir</span></p>
+          <div class="comparison-table-wrap">
+            <table class="comparison-table">
+              <thead><tr><th>File</th><th>What it does</th><th>You need to know</th></tr></thead>
+              <tbody>
+                <tr><th><a href="../resources/module-04/fq_helpers.sh"><code>fq_helpers.sh</code></a></th><td><code>fq_check FILE</code>, <code>fq_first_n IN N OUT</code>, <code>fq_every_kth IN K OUT</code>, <code>fq_md5 FILE</code></td><td>How to call them, and that "OK" means validated, while any other message means stop and read it</td></tr>
+                <tr><th><a href="../resources/module-04/lib/pp_lib.sh"><code>lib/pp_lib.sh</code></a></th><td>Processes one run safely and reports each run's status: DONE / ABSENT / STALE / INCONSISTENT</td><td>What the four statuses mean (Exercise 08)</td></tr>
+                <tr><th><a href="../resources/module-04/templates/preprocessing_config.sh"><code>templates/preprocessing_config.sh</code></a></th><td>The <strong>one</strong> file you fill in: tool module, version line and the tool command, from your decision record</td><td>How it mirrors your decision record</td></tr>
+                <tr><th><a href="../resources/module-04/templates/preprocess_GH4.sbatch"><code>templates/preprocess_GH4.sbatch</code></a>, <a href="../resources/module-04/templates/preprocess_array.sbatch"><code>templates/preprocess_array.sbatch</code></a></th><td>Batch scripts that only call <code>pp_lib.sh</code></td><td>Which placeholders to fill (partition, QoS, resources, course-files path)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>What the helpers guarantee:</strong> validated arguments (whole positive numbers for N
+            and K; readable, non-empty inputs; an output that ends in <code>.gz</code>, doesn't exist yet,
+            isn't the input, and sits in an existing folder); one validating pass, so gzip and FASTQ errors
+            anywhere in the input are reported, never hidden; temporary files renamed only after
+            validation and removed on failure or interruption; nothing is ever overwritten.</p>
+          <p>The regression tests and a short README are in
+            <a href="../resources/module-04/README.md"><code>resources/module-04/</code></a>.
+            In the commands below, <code>__COURSE_FILES__</code> means the folder where these files are
+            kept on Mjolnir (not yet decided).</p>
+        </div>
+
+        <div class="card m4-guide-card">
+          <h2>Where things go</h2>
+          <p>Project-relative paths, as in Modules 02–03. <code>__PROJECT_ROOT__</code> is your own project
+            folder on Mjolnir.</p>
+          <div class="comparison-table-wrap">
+            <table class="comparison-table">
+              <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
+              <tbody>
+                <tr><th><code>raw_reads/great_auk/&lt;RUN&gt;/&lt;RUN&gt;.fastq.gz</code></th><td>Raw FASTQs (read-only)</td></tr>
+                <tr><th><code>analysis/raw_qc/…</code></th><td>Module 03 outputs</td></tr>
+                <tr><th><code>analysis/preprocessing/pilot/</code></th><td>Pilot subsets and pilot runs (Exercises 03–06)</td></tr>
+                <tr><th><code>processed_reads/great_auk/&lt;RUN&gt;/&lt;RUN&gt;_&lt;LIB&gt;.processed.fastq.gz</code></th><td>Processed reads, one folder per run</td></tr>
+                <tr><th><code>processed_reads/great_auk/&lt;RUN&gt;/provenance.tsv</code>, <code>.md5</code>, <code>.done</code>, <code>reports/</code></th><td>What made each output; written by <code>pp_lib.sh</code></td></tr>
+                <tr><th><code>analysis/processed_qc/fastqc/</code>, <code>analysis/processed_qc/multiqc/</code></th><td>QC after processing</td></tr>
+                <tr><th><code>metadata/preprocessing_decisions.md</code>, <code>metadata/processed_reads_manifest.tsv</code></th><td>Decision record and handover manifest</td></tr>
+                <tr><th><code>metadata/preprocessing_config.sh</code></th><td>The approved settings as code (from the template; its checksum is stored with every output)</td></tr>
+                <tr><th><code>jobs/</code></th><td>Batch scripts and logs (create it <strong>before</strong> submitting: Slurm can't write a log into a folder that doesn't exist)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Two sessions.</strong> Session A (Exercises 01–06, evidence and decisions) ends with a
+            provisional decision record backed by a pilot. Session B (Exercises 07–11, reproducible
+            processing) ends with a signed-off workflow, 13 processed libraries and a handover. The
+            <strong>supervisor checkpoint (Exercise 10)</strong> sits between the GH4 work and the
+            13-library scale-up.</p>
+        </div>
+
+        <div class="module-progress-bar" data-role="module-progress">
+          <div class="progress-label"><span data-role="module-progress-label">0 of 11 exercises complete</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex01" data-exercise-id="m4-ex01" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">01</span><h3>What did Module 03 show for GH4?</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag needs-qc">Needs GH4 QC</span> <span class="m4-meta-text">New concept: findings versus interpretations · about 30–45 min, no computing</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Preprocessing should respond to evidence, not a generic recipe. Each later decision must point
+              to something you observed in GH4's QC. If the QC shows no problem, you need a reason to "fix" it
+              anyway. Module 03 taught you to read the panels; here you turn them into a short list of
+              <strong>findings</strong> and <strong>open questions</strong>.</p>
+            <p>One finding matters for everything that follows: the <strong>sequence length</strong>. ENA's
+              numbers give an average of 101 bases per read (base count ÷ read count, for every run).
+              FastQC's Basic Statistics tells you whether every read is 101&nbsp;bp (a single value, "101")
+              or lengths vary (a range).</p>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Why the average isn't enough.</strong> An average of 101 is consistent with all reads being 101&nbsp;bp, but also with a mix around 101. Submitted reads are usually untrimmed and fixed-length, but check.</li>
+                  <li><strong>Is GH4 typical?</strong> In MultiQC, look for GH4's position among the 13 libraries. A setting tuned to an outlier may not suit the others; this comes back at the checkpoint.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>From your <code>SRR32500061_fastqc.html</code>, record:
+                <ul>
+                  <li>total sequences (expect 26,466,100, from ENA);</li>
+                  <li>sequence length (single value or range?);</li>
+                  <li>Adapter Content: which adapter type, and from which read position it rises;</li>
+                  <li>per-base quality: where, if anywhere, it drops;</li>
+                  <li>per-base content near the read ends;</li>
+                  <li>overrepresented sequences: any that look like adapter or adapter dimers;</li>
+                  <li>duplication level.</li>
+                </ul>
+              </li>
+              <li>In MultiQC, note whether GH4 is typical or an outlier for adapter content and duplication.</li>
+              <li>Finish with two lists: <strong>findings that call for a preprocessing step</strong>, and <strong>questions QC cannot answer</strong>.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>"Adapter content rises from about position X" is a finding. "There must be many short fragments" is an interpretation to test in Exercise 06.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Login node is fine: read-only and small.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__                    # your own project folder on Mjolnir
+  Z=analysis/raw_qc/fastqc/SRR32500061_fastqc.zip
+  unzip -p "$Z" '*/summary.txt'
+  unzip -p "$Z" '*/fastqc_data.txt' | grep -E '^(Total Sequences|Sequence length)'
+  unzip -p "$Z" '*/fastqc_data.txt' | sed -n '/^&gt;&gt;Adapter Content/,/^&gt;&gt;END_MODULE/p'
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Does FastQC's total match ENA's 26,466,100? If not, which file did you analyse?</li>
+              <li>Is GH4's sequence length a single value or a range, and what does that mean for Exercise 02?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Which of your Module 03 Exercise 3 predictions does the GH4 evidence support, and which would you now drop?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your GH4 findings and open questions…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex01" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex01">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex02" data-exercise-id="m4-ex02">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">02</span><h3>Read length, insert length and molecule length</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag sim">Simulated</span> <span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: adapter read-through · about 30 min, including the Lab</span></p>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Three different lengths are easy to confuse:</p>
+            <div class="comparison-table-wrap">
+              <table class="comparison-table">
+                <thead><tr><th>Length</th><th>What it is</th><th>Here</th></tr></thead>
+                <tbody>
+                  <tr><th>Read length</th><td>How many cycles the sequencer ran</td><td>101 on average (verify in Exercise 01)</td></tr>
+                  <tr><th>Sequenced-insert length</th><td>Genomic bases between the two adapters in the library molecule that was sequenced</td><td>Unknown per read</td></tr>
+                  <tr><th>Original molecule length</th><td>Length of the DNA fragment as it existed in the specimen</td><td>Can only be estimated</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>When the insert is <strong>shorter than the read</strong>, sequencing runs through the whole
+              insert and continues into the <strong>distal adapter</strong>: the read is insert followed by
+              adapter. When the insert is <strong>longer</strong>, sequencing stops inside the insert and no
+              distal adapter is read.</p>
+            <p>Short historical DNA molecules make read-through more likely. How common it is in GH4 is a
+              question for the real QC, not an assumption.</p>
+          </div>
+          <div class="exercise-block m4-lab-block">
+            <div class="m4-lab-head"><span class="block-label">Ancient DNA Lab</span> <span class="m4-tag sim">Simulated</span></div>
+            <p>One panel, two steps. First change the insert length and watch a 101-cycle read. Then continue
+              to mark where the adapter begins, check your cut, and try the minimum-length filter. Synthetic
+              sequences only; never Great Auk data.</p>
+            <div id="lab-ex02" class="m4-lab-mount"></div>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Insert vs molecule.</strong> Library preparation can change the ends of a molecule before adapters go on. End repair can fill in or remove single-stranded overhangs, changing length by a few bases. Some protocols select size ranges. Very short molecules may be lost during cleanup. The sequenced insert is therefore an estimate of the original molecule, not a copy of it.</li>
+                  <li><strong>Censoring at ~101.</strong> If no adapter is found, the insert was probably at least about as long as the read, but by how much is unknown. A length distribution built from single-end reads is censored at the read length; paired-end reads could be merged to recover full inserts, which is not possible here.</li>
+                  <li><strong>Trimming accuracy matters.</strong> A trimmed read's length equals the insert length only if the adapter boundary was found correctly (Exercise 03).</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>In the Lab, find the shortest insert at which the read no longer reaches the adapter. Explain why.</li>
+              <li>For a 60-base and a 140-base simulated insert, write what the read contains and what trimming leaves.</li>
+              <li>Using your Exercise 01 GH4 Adapter Content plot, describe at which read positions adapter appears in the real data, and what that suggests about some of GH4's inserts. Phrase it as a hypothesis.</li>
+            </ol>
+            <p class="placeholder-note">While Exercise 01 is awaiting verification, do parts 1 and 2 and come back to part 3 later. You can mark this exercise complete after parts 1 and 2.</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>An adapter dimer is two adapters with no insert. After trimming, nothing is left.</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>A trimmed GH4 read is 101&nbsp;bp long. What do you know, and not know, about its molecule?</li>
+              <li>Name one reason a trimmed read's length might differ from the original molecule's length.</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>How could censoring at ~101&nbsp;bp mislead someone comparing "fragment lengths" between two libraries?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="What the Lab showed you, and your GH4 hypothesis…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex02" data-role="complete-checkbox" /><label for="complete-m4-ex02">Mark this exercise complete</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex03" data-exercise-id="m4-ex03" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">03</span><h3>Which adapter? Evidence, not assumption</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag needs-qc">Needs GH4 QC</span> <span class="m4-meta-text">New concept: adapter matching is a search with tolerance, and can be wrong in both directions · about 45–60 min, light compute (subset only)</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>ENA records no library protocol, so the adapter must be <strong>inferred from the data</strong>
+              (and ideally confirmed by the lab). There are three kinds of evidence:</p>
+            <ol>
+              <li>which adapter type FastQC matched;</li>
+              <li>overrepresented sequences that look like adapter;</li>
+              <li>an exploratory count of reads containing a <strong>candidate</strong> adapter prefix.</li>
+            </ol>
+            <p><strong>Candidate prefixes</strong> (common Illumina chemistries, to test, not to assume):</p>
+            <div class="comparison-table-wrap">
+              <table class="comparison-table">
+                <thead><tr><th>Candidate</th><th>Prefix</th></tr></thead>
+                <tbody>
+                  <tr><th>TruSeq-style / Illumina Universal</th><td><code>AGATCGGAAGAGC</code></td></tr>
+                  <tr><th>Nextera-style</th><td><code>CTGTCTCTTATACACATCT</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>An exact prefix search is <strong>exploratory</strong>. It shows whether a candidate is
+              plausible, not how many reads truly contain adapter.</p>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Why exact counts undercount.</strong> A sequencing error inside the adapter breaks an exact match. When the insert is only a few bases shorter than the read, only the start of the adapter is read, too short to contain the full prefix.</li>
+                  <li><strong>How trimming tools handle this.</strong> <em>Minimum overlap</em> is the shortest adapter fragment at the read end they will accept; <em>mismatch tolerance</em> is how many errors are allowed in the match. Both are trade-offs. A very short minimum overlap trims a few genuine bases from reads that end by chance in a sequence resembling the adapter start: <strong>false trimming</strong>. A strict setting leaves partial adapters in place.</li>
+                  <li><strong>Different tools, different defaults.</strong> AdapterRemoval, fastp and cutadapt match adapters differently and have different defaults; their reports aren't directly comparable. Read the help of the version you use.</li>
+                  <li><strong>Dimers and other artefacts</strong> can show up as overrepresented sequences made mostly of adapter.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Record FastQC's adapter type for GH4 (or "none").</li>
+              <li>On a <strong>validated subset</strong> of GH4, count reads containing each candidate prefix, and for the best-supported one, look at where in the read the match starts.</li>
+              <li>Write an <strong>adapter conclusion</strong>: candidate, evidence, how certain, and what remains open. If the evidence is weak or conflicting, say so: it goes to the checkpoint.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>Do this in an interactive session (<a href="../../module-00/index.html">Module 00</a>), not on the login node. A subset count is an estimate for the subset, not the whole library.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Inside an interactive session. Step 1: make and validate a 1-million-read subset, then count both candidates.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  source __COURSE_FILES__/fq_helpers.sh  # the Module 04 course resources on Mjolnir
+  mkdir -p analysis/preprocessing/pilot
+  RAW=raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz          # read-only
+  SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
+  [ -e "$SUB" ] || fq_first_n "$RAW" 1000000 "$SUB"                  # reuses the subset if it exists
+  fq_check "$SUB"                                                     # expect: 1000000 complete records
+  for A in AGATCGGAAGAGC CTGTCTCTTATACACATCT; do
+    printf '%s\t%s\n' "$A" "$(gzip -dc "$SUB" | awk -v a="$A" 'NR%4==2 &amp;&amp; index($0,a)' | wc -l)"
+  done
+)</div>
+                <p>Step 2: where does your chosen candidate start in the read?</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  CANDIDATE=__CANDIDATE__                # the best-supported prefix from the counts above
+  case $CANDIDATE in ''|*[!ACGT]*) echo "STOP: set CANDIDATE to a prefix of A, C, G and T first" &gt;&amp;2; exit 1;; esac
+  SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
+  POS=analysis/preprocessing/pilot/GH4_adapter_start_positions.txt
+  [ -f "$SUB" ] || { echo "STOP: $SUB not found; run the block above first" &gt;&amp;2; exit 1; }
+  [ ! -e "$POS" ] || { echo "STOP: $POS exists; move it aside first" &gt;&amp;2; exit 1; }
+  # 0-based start = number of read bases before the candidate
+  gzip -dc "$SUB" | awk -v a="$CANDIDATE" 'NR%4==2 {i=index($0,a); if (i) print i-1}' \
+    | sort -n | uniq -c &gt; "$POS.tmp"
+  mv "$POS.tmp" "$POS"
+  cat "$POS"
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Give two reasons the exact-prefix count is lower than the true number of reads containing adapter.</li>
+              <li>What is false trimming, and which setting makes it more likely?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Your adapter conclusion rests mostly on which piece of evidence? What one fact from the lab would settle it?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your adapter conclusion: candidate, evidence, certainty, open questions…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex03" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex03">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex04" data-exercise-id="m4-ex04" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">04</span><h3>Choosing tools and settings, and writing them down</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag checkpoint">Research checkpoint</span> <span class="m4-meta-text">New concept: every setting is a trade-off that must be justified · about 45–60 min, no compute</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Four decisions matter most. None has a universal right answer. Yours must be justified by
+              <strong>your</strong> GH4 evidence, and stays provisional until the pilot and the checkpoint.</p>
+            <div class="comparison-table-wrap">
+              <table class="comparison-table">
+                <thead><tr><th>Decision</th><th>Risk if too lenient</th><th>Risk if too strict</th></tr></thead>
+                <tbody>
+                  <tr><th>Adapter trimming (sequence, overlap, mismatches)</th><td>Adapter left in → mismatches, failed or wrong mappings</td><td>Genuine bases trimmed by chance (false trimming)</td></tr>
+                  <tr><th>Minimum length</th><td>Very short reads map ambiguously, or to the wrong organism</td><td>Short, genuine historical molecules discarded</td></tr>
+                  <tr><th>Quality trimming / filtering</th><td>Error-rich bases kept</td><td>Reads shortened or discarded; read ends (where damage lies) removed</td></tr>
+                  <tr><th>Fixed trimming of read ends</th><td>—</td><td>Erases the damage signal needed later: <strong>not done at preprocessing</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Deduplication is not done here.</strong> Duplicates are identified after mapping, by position (Modules 06–07).</p>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Tool differences.</strong> AdapterRemoval has long been used in ancient DNA. fastp is fast, with HTML/JSON reports, but applies quality filtering and other steps by default. cutadapt is explicit, and can write reads with and without adapter to separate files (useful for Exercise 06). All three are reasonable if configured deliberately.</li>
+                  <li><strong>Defaults are decisions too.</strong> List every default that changes reads (quality filters, N handling, length limits, poly-X trimming), and either accept it deliberately or switch it off.</li>
+                  <li><strong>Minimum length interacts with mapping.</strong> How "too short" a read is depends on the reference genome and the mapping settings (Modules 05–06). A cautious approach is a lower threshold now and stricter filtering after mapping. Whether that suits this project is a checkpoint question.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Check which tools exist as modules on Mjolnir, and their versions.</li>
+              <li>Choose one, and list its defaults for adapter matching, minimum length, quality trimming and N handling.</li>
+              <li>Write <code>metadata/preprocessing_decisions.md</code>, one entry per decision: value; evidence (Exercises 01 and 03); rejected alternative and why; confidence; tool and version.</li>
+              <li>Mark everything <strong>provisional</strong>.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>"Because everyone uses X" isn't evidence.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Step 1: which tools are installed? (Read-only.) Which of them, if any, exist on Mjolnir isn't known yet.</p>
+                <div class="command-block is-preview">module avail adapterremoval fastp cutadapt 2&gt;&amp;1 | grep -v '^$'</div>
+                <p>Step 2: read the help of the one you chose.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  TOOL_MODULE=__TOOL_MODULE__/__VERSION__   # exactly as `module avail` lists it
+  TOOL=__TOOL__                             # the command name (can differ from the module name)
+  case "$TOOL_MODULE $TOOL" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
+  module load "$TOOL_MODULE"
+  "$TOOL" --help 2&gt;&amp;1 | less
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Which of your settings could remove a read's terminal bases? What did you decide?</li>
+              <li>Which setting are you least sure of, and what pilot result would change it?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Could your decision record answer "why this minimum length?" without you in the room?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your tool, its defaults, and the decisions you're least sure of…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex04" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex04">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex05" data-exercise-id="m4-ex05" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">05</span><h3>Pilot on a GH4 subset</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: test cheaply, on a reproducible subset, before committing · about 60 min hands-on; compute time not measured, note yours</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>A pilot on about a million reads is quick to run and to repeat. Which reads you choose matters:</p>
+            <ul>
+              <li><strong>First N reads</strong> (<code>fq_first_n</code>) is fast, but the start of a FASTQ comes from the first tiles of the flow cell and may not represent the whole library.</li>
+              <li><strong>Every K-th read</strong> (<code>fq_every_kth</code>) is spread over the whole file and exactly reproducible, but must read the whole file once.</li>
+            </ul>
+            <p>Either way, write the subset to a <strong>new file</strong>, validate it, and record how it was made.</p>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Random sampling tools</strong> (for example <code>seqtk sample</code> with a fixed seed) are reproducible too, if the same tool version and seed are used. Check availability on Mjolnir before relying on one.</li>
+                  <li><strong>What a pilot can't show:</strong> whole-library rates are estimates from the pilot, with sampling uncertainty. Rare artefacts may be missing from a small subset.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Create and validate a pilot subset (reuse Exercise 03's, or make an every-K-th subset and record K).</li>
+              <li>Run your chosen tool with the settings from your decision record, writing only into <code>analysis/preprocessing/pilot/</code>.</li>
+              <li>Validate the output, and record the tool's own counts: reads in, reads with adapter, reads discarded (by reason), reads out.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>If any step ever wants <code>raw_reads/</code> to be writable, stop: something is wrong.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Inside an interactive session or a short job (<a href="../../module-00/index.html">Module 00</a>). The <code>EDIT ME</code> line is where your own tool command goes: this course doesn't prescribe a tool or its settings.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  source __COURSE_FILES__/fq_helpers.sh
+  K=__K__                                # every K-th read; 26,466,100 / K reads in the subset
+  LABEL=__LABEL__                        # a short name for this combination of settings
+  TOOL_MODULE=__TOOL_MODULE__/__VERSION__
+  case "$K $LABEL $TOOL_MODULE" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
+  mkdir -p analysis/preprocessing/pilot
+  RAW=raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz          # read-only
+  SUB=analysis/preprocessing/pilot/GH4_every${K}th.fastq.gz
+  [ -e "$SUB" ] || fq_every_kth "$RAW" "$K" "$SUB"
+  fq_check "$SUB"
+  OUT=analysis/preprocessing/pilot/GH4_pilot_${LABEL}.processed.fastq.gz
+  [ ! -e "$OUT" ] || { echo "STOP: $OUT exists; choose a new LABEL" &gt;&amp;2; exit 1; }
+  module load "$TOOL_MODULE"
+  echo "EDIT ME: replace this line with your tool command (read "$SUB", write "$OUT" and its report next to it, settings from your decision record)" &gt;&amp;2; exit 1
+  fq_check "$OUT"
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Do reads in = reads out + reads discarded in the tool's report? If not, what isn't counted?</li>
+              <li>Is the raw GH4 file untouched? (Its size should still be 1,639,555,184 bytes, as listed by ENA.)</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>What in the pilot report surprised you, given your Exercise 01 findings?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Subset method, K or N, pilot counts, real run time…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex05" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex05">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex06" data-exercise-id="m4-ex06" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">06</span><h3>What did processing do to the reads?</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag needs-qc">Needs GH4 QC</span> <span class="m4-tag sim">Simulated (Lab)</span> <span class="m4-meta-text">New concept: judging settings by their effect: retention and lengths · about 60 min, light compute</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Two questions:</p>
+            <ol>
+              <li><strong>How many reads survive, and why were the others lost?</strong> (too short, too many Ns, low quality, adapter dimers)</li>
+              <li><strong>What happened to read lengths?</strong></li>
+            </ol>
+            <p>A trimmed length is an <strong>insert-length estimate only for reads where an adapter boundary
+              was actually found and nothing else shortened the read</strong>. Reads shortened by quality
+              trimming, N trimming or other operations are not molecule lengths.</p>
+            <p>Large losses aren't automatically wrong (historical libraries can contain many dimers and very
+              short molecules), but you must be able to say <strong>which setting</strong> caused them.</p>
+          </div>
+          <div class="exercise-block m4-lab-block">
+            <div class="m4-lab-head"><span class="block-label">Ancient DNA Lab</span> <span class="m4-tag sim">Simulated</span></div>
+            <p>Use this before interpreting your own pilot: three preprocessing strategies applied to the same
+              400 simulated molecules.</p>
+            <div id="lab-ex06" class="m4-lab-mount"></div>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Separating adapter-trimmed reads.</strong> Some tools can write reads with and without an adapter match to different files, or report match positions per read. That lets you build an insert-length distribution from adapter-trimmed reads only. If your tool can't, interpret lengths with care, and say so.</li>
+                  <li><strong>"Cleaner" isn't "better".</strong> Stricter settings make FastQC plots tidier and keep longer reads, but can discard exactly the short molecules that carry most endogenous DNA in historical samples. The real test comes after mapping.</li>
+                  <li><strong>One change at a time:</strong> otherwise you can't attribute an effect to a setting.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Make a length histogram of your pilot output.</li>
+              <li>Record: percent retained, main discard reason, and how many reads remain at full length. Use your own numbers.</li>
+              <li>Re-run the pilot with <strong>one</strong> setting changed (a new LABEL). Compare: which reads does the change keep or lose?</li>
+              <li>Update the decision record: keep, change, or flag for the checkpoint.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>If your tool also quality-trims, a shorter read may be "low-quality end removed", not "short molecule".</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  LABEL=__LABEL__                        # the pilot you want to inspect (Exercise 05)
+  case $LABEL in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
+  IN=analysis/preprocessing/pilot/GH4_pilot_${LABEL}.processed.fastq.gz
+  HIST=analysis/preprocessing/pilot/GH4_pilot_${LABEL}.lengths.txt
+  [ -f "$IN" ] || { echo "STOP: $IN not found" &gt;&amp;2; exit 1; }
+  [ ! -e "$HIST" ] || { echo "STOP: $HIST exists" &gt;&amp;2; exit 1; }
+  gzip -dc "$IN" | awk 'NR%4==2 {print length($0)}' | sort -n | uniq -c &gt; "$HIST.tmp"
+  mv "$HIST.tmp" "$HIST"
+  cat "$HIST"
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Why is the count at 101&nbsp;bp not "the number of 101&nbsp;bp molecules"?</li>
+              <li>Which of your shortened reads can you interpret as insert lengths, and which not?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Which one number from the pilot would you show your supervisor first, and why?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Retention, discard reasons, what the one changed setting did…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex06" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex06">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex07" data-exercise-id="m4-ex07">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">07</span><h3>Damage: what preprocessing must not destroy</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag sim">Schematic</span> <span class="m4-meta-text">New concept: molecule ends versus read ends · about 30–40 min, no compute</span></p>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>After death, cytosine (C) in DNA slowly turns into uracil (U), especially near the ends of
+              molecules. After mapping, this shows up as differences from the reference:</p>
+            <ul>
+              <li>In <strong>conventional double-stranded</strong> libraries: excess <strong>C→T</strong> near the read's <strong>5′ end</strong> and excess <strong>G→A</strong> near the <strong>3′ end</strong>.</li>
+              <li>In <strong>single-stranded</strong> libraries: mainly <strong>C→T</strong>, at both ends.</li>
+              <li><strong>UDG treatment</strong>, if used, removes most of it.</li>
+            </ul>
+            <p>Which applies to the Great Auk libraries is <strong>not recorded</strong>: an open question.</p>
+            <p>Preprocessing doesn't measure damage, but it can <strong>erase</strong> it: trimming a fixed
+              number of bases from read ends, or aggressive end-quality trimming, removes exactly where damage
+              concentrates.</p>
+            <p>The formal, <strong>reference-based damage profile</strong> is measured on <strong>mapped
+              reads</strong> in Module 07. Damage patterns are <strong>consistent with</strong> authenticity,
+              not proof of it: they are judged together with mapping, fragment lengths and contamination
+              evidence.</p>
+          </div>
+          <div class="exercise-block m4-lab-block">
+            <div class="m4-lab-head"><span class="block-label">Ancient DNA Lab</span> <span class="m4-tag sim">Schematic</span></div>
+            <p>A static diagram: where damage sits in a molecule, what library preparation can change, and
+              which read ends can show it.</p>
+            <div id="lab-ex07" class="m4-lab-mount"></div>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Read ends are not the specimen's molecule ends.</strong> Library preparation works on the molecule's ends before adapters are added. End repair fills in or trims single-stranded overhangs; depending on the protocol, other steps can add or remove a base. So the ends that get sequenced can differ by a few bases from the molecule as it was in the specimen. The G→A signal itself comes from end repair: a polymerase copies a U on the other strand as A.</li>
+                  <li><strong>The 3′ end in single-end data.</strong> The read's 5′ end is the sequenced insert's 5′ end. Its 3′ end is the insert's 3′ end <strong>only if</strong> the insert was shorter than the read <strong>and</strong> the adapter was found and trimmed correctly. "No adapter detected" means "3′ end uncertain": the insert may be longer than the read, the adapter may have been missed, or the insert may be about read-length. False trimming (Exercise 03) can also remove a few genuine 3′ bases.</li>
+                  <li><strong>Full versus partial UDG.</strong> Full UDG treatment removes almost all uracils, so little damage signal remains. Partial treatment removes most of them but deliberately leaves some at the very terminal positions. That keeps a small signal for authentication while reducing damage-induced errors elsewhere. Library facts like these decide what pattern to expect in Module 07.</li>
+                  <li><strong>Before mapping.</strong> Without a reference you can't measure substitutions, so there's no formal damage profile at this stage. Some indirect hints can be looked at, such as base composition at read ends (FastQC). They don't measure damage and can have other causes (Module 03, Exercise 7).</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Look at the schematic in the Lab. Then, for each setting in your decision record: could it remove genomic bases at read ends, and how many?</li>
+              <li>Change or justify any that do, and record the outcome.</li>
+              <li>List the library facts you'd need to interpret damage in Module 07 (double- or single-stranded; UDG, and if so full or partial), and where you'd look for them.</li>
+            </ol>
+            <p class="placeholder-note">If you don't have a decision record yet (Exercise 04 is awaiting verification), answer parts 1 and 2 for the four decisions in Exercise 04's table instead.</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>Check what your tool trims <strong>by default</strong>, not only what you asked for.</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Why is a formal damage profile measured on mapped reads rather than on the FASTQ?</li>
+              <li>Why isn't a damage pattern, on its own, proof that DNA is authentically ancient?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>What would you lose by trimming 5 bases from every read end now, "to be safe"?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Settings that touch read ends, and the library facts you still need…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex07" data-role="complete-checkbox" /><label for="complete-m4-ex07">Mark this exercise complete</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex08" data-exercise-id="m4-ex08" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">08</span><h3>Full GH4 preprocessing as a reproducible job</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: a reproducible job you can trust, and how to read its status · about 45 min of filling in and reading logs; run time not measured, record yours</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>The full GH4 file is processed as a <strong>batch job</strong>. The course provides the machinery
+              (<code>lib/pp_lib.sh</code> and the templates). Your part is:</p>
+            <ol>
+              <li>Turn your (still provisional) decision record into <code>metadata/preprocessing_config.sh</code>.</li>
+              <li>Fill in the batch template's placeholders.</li>
+              <li>Read what the job reports.</li>
+            </ol>
+            <p>The job always:</p>
+            <ul>
+              <li>checks the raw GH4 file against ENA's MD5 (it never modifies it);</li>
+              <li>writes to a temporary file and keeps it only if it is a complete, valid FASTQ;</li>
+              <li>records a checksum, a <code>provenance.tsv</code> (tool version, config checksum, counts, job ID) and finally a <code>.done</code> marker.</li>
+            </ul>
+            <p><strong>Reading the status.</strong> Every run is in one of four states:</p>
+            <div class="comparison-table-wrap">
+              <table class="comparison-table">
+                <thead><tr><th>Status</th><th>Meaning</th><th>The job…</th><th>You…</th></tr></thead>
+                <tbody>
+                  <tr><th>ABSENT</th><td>Not processed yet</td><td>processes it</td><td>—</td></tr>
+                  <tr><th>DONE</th><td>Valid output, checksum matches, same config and tool version</td><td>skips it</td><td>nothing to do</td></tr>
+                  <tr><th>STALE</th><td>Valid output, but made with a different config or tool version</td><td>stops</td><td>discuss with your supervisor; to redo, <em>move</em> the folder aside</td></tr>
+                  <tr><th>INCONSISTENT</th><td>Something doesn't add up (marker without output, checksum mismatch, invalid file…)</td><td>stops, changes nothing</td><td>report it; never delete, move aside after review</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Why not trust the <code>.done</code> marker alone?</strong> A marker says a job once finished, not that the file is still intact, nor that it was made with today's approved settings. Checking the checksum, the FASTQ structure and the provenance catches files that were damaged, edited, copied from another run or made with old settings.</li>
+                  <li><strong>Why a temporary file?</strong> If the job dies mid-write, a half-written file with the final name would look like a result. Leftover temporary files are reported and never used.</li>
+                  <li><strong>Resources are guesses until measured.</strong> Check <code>seff</code> afterwards and adjust next time.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Copy <code>templates/preprocessing_config.sh</code> to <code>metadata/preprocessing_config.sh</code> and fill it in from your decision record. The approval is never written in this file: your supervisor records it separately after Exercise 10.</li>
+              <li>Copy <code>templates/preprocess_GH4.sbatch</code> to <code>jobs/</code>, fill in partition, QoS, resources and the course-files path, then submit from your project root.</li>
+              <li>Read both logs. Which status did the job report, and what did it do? Record <code>seff</code>.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>If the job, or the check before submitting, stops with "placeholders", it is protecting you: something in the config or script is still unfilled.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Step 1: copy the two templates (an existing file is never overwritten). Then edit both files.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  COURSE_FILES=__COURSE_FILES__          # the Module 04 course resources on Mjolnir
+  [ -d "$COURSE_FILES/templates" ] || { echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1; }
+  mkdir -p jobs metadata
+  for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
+    if [ -e "$f" ]; then echo "kept your existing $f (not overwritten)"
+    else cp "$COURSE_FILES/templates/$(basename "$f")" "$f" &amp;&amp; echo "copied $f: now edit it"; fi
+  done
+)</div>
+                <p>Step 2: check for leftover placeholders, then submit. It refuses to submit while any remain.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
+    [ -f "$f" ] || { echo "STOP: $f not found; run the block above first" &gt;&amp;2; exit 1; }
+  done
+  if grep -n -e '__[A-Z_]*__' -e 'EDIT ME' metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; then
+    echo "STOP: the lines above still contain placeholders; fill them in first" &gt;&amp;2; exit 1
+  fi
+  sbatch jobs/preprocess_GH4.sbatch
+)</div>
+                <p>Step 3, after the job has finished: read the logs, the provenance and the efficiency report.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  JOBID=__JOBID__                        # the number sbatch printed
+  case $JOBID in ''|*[!0-9]*) echo "STOP: set JOBID to the job number first" &gt;&amp;2; exit 1;; esac
+  less "jobs/preprocess_GH4-$JOBID.out" "jobs/preprocess_GH4-$JOBID.err" || true
+  cat processed_reads/great_auk/SRR32500061/provenance.tsv \
+    || echo "No provenance.tsv: the job did not finish. Read both logs above." &gt;&amp;2
+  seff "$JOBID"                          # useful whether the job succeeded or failed
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Where in the log is the proof that the input was the ENA file?</li>
+              <li>If you resubmitted the same job unchanged, what would it report, and why?</li>
+              <li>If you then changed one setting in the config, what would it report for GH4?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>If someone re-ran this in a year, what in <code>provenance.tsv</code> would help them reproduce, or explain, a different result?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Job ID, reported status, seff, anything the logs said…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex08" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex08">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex09" data-exercise-id="m4-ex09" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">09</span><h3>Raw versus processed QC</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: confirm processing did what you intended, and nothing else · about 30–45 min, light compute</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Re-run QC on the processed GH4 reads and compare them with the raw QC in one MultiQC report:
+              adapter content should drop; lengths become a distribution; read counts fall by the expected
+              amount.</p>
+            <p>Some FastQC flags change for <strong>expected</strong> reasons. A varying sequence length now
+              raises a warning, and that isn't a problem.</p>
+            <p>Raw and processed must stay <strong>distinguishable</strong>: the processed file name contains
+              <code>.processed</code>, so its FastQC sample name differs.</p>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>Name collisions in MultiQC.</strong> MultiQC shortens sample names by stripping common suffixes. If raw and processed reports collapse into one sample, use its option to prefix sample names with their folder, and check the report lists both. <span class="m4-tag template">Mjolnir template</span> Check the installed version's options.</li>
+                  <li><strong>Tidier isn't automatically better</strong> (Exercise 06).</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Run FastQC on the processed GH4 file into <code>analysis/processed_qc/fastqc/</code>.</li>
+              <li>Run MultiQC over the raw GH4 FastQC zip and the processed one into <code>analysis/processed_qc/multiqc/</code>.</li>
+              <li>Confirm both appear as separate samples. For each changed module, write: intended, expected, or surprise.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Inside an interactive session (<a href="../../module-00/index.html">Module 00</a>).</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  FASTQC_MODULE=fastqc/__VERSION__       # from: module avail fastqc
+  MULTIQC_MODULE=multiqc/__VERSION__     # from: module avail multiqc
+  CPUS=__CPUS__                          # the CPUs of your interactive session
+  case "$FASTQC_MODULE $MULTIQC_MODULE" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
+  case $CPUS in ''|*[!0-9]*) echo "STOP: set CPUS to a whole number first" &gt;&amp;2; exit 1;; esac
+  IN=processed_reads/great_auk/SRR32500061/SRR32500061_GH4.processed.fastq.gz
+  [ -e processed_reads/great_auk/SRR32500061/.done ] || { echo "STOP: GH4 has not finished processing (Exercise 08)" &gt;&amp;2; exit 1; }
+  [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ]     || { echo "STOP: processed FastQC report exists already; move it aside first" &gt;&amp;2; exit 1; }
+  module load "$FASTQC_MODULE" "$MULTIQC_MODULE"
+  mkdir -p analysis/processed_qc/fastqc analysis/processed_qc/multiqc
+  fastqc -t "$CPUS" -o analysis/processed_qc/fastqc "$IN"
+  multiqc -o analysis/processed_qc/multiqc     analysis/raw_qc/fastqc/SRR32500061_fastqc.zip analysis/processed_qc/fastqc
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Which warning appears <strong>because</strong> you trimmed, and why is it fine?</li>
+              <li>Is any adapter signal left? What might explain it?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>If raw and processed QC looked almost identical, what would that tell you?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Each changed module: intended, expected, or surprise…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex09" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex09">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex10" data-exercise-id="m4-ex10" data-availability="pending">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">10</span><h3>Supervisor checkpoint before scaling to 13 libraries</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag checkpoint">Research checkpoint</span> <span class="m4-meta-text">New concept: evidence-based sign-off before multiplying a decision by 13 · about 60 min of preparation plus the meeting</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>One set of settings applied to 13 libraries multiplies any mistake by 13. The libraries may
+              differ (Module 03, Exercise 10). Prepare a short evidence packet, discuss it, and record the
+              decision.</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <p>A one-page <strong>checkpoint packet</strong> with links to files:</p>
+            <ol>
+              <li>Adapter conclusion and its certainty (Exercise 03).</li>
+              <li>Current decision record (Exercise 04).</li>
+              <li>Pilot and full-GH4 results: retention and discard reasons, length histogram with its limits, raw-vs-processed QC (Exercises 06, 08, 09).</li>
+              <li>How terminal damage is protected (Exercise 07).</li>
+              <li>Any library that may need different handling, from the 13-library MultiQC, with your proposal.</li>
+              <li>Scaling plan: the provided array job, one folder per run, resources from GH4's <code>seff</code>.
+                <ul>
+                  <li><strong>If approved as is:</strong> leave <code>metadata/preprocessing_config.sh</code> exactly as it is; GH4 stays DONE and is skipped.</li>
+                  <li><strong>If approved with changes:</strong> the config changes, so GH4 reports STALE. Agree with your supervisor to move GH4's folder aside and reprocess it with the approved settings.</li>
+                </ul>
+              </li>
+              <li>Open questions for the supervisor or the lab (library type, UDG, adapter confirmation).</li>
+            </ol>
+            <p>Record the outcome in Notes: <strong>approved</strong>, <strong>approved with changes</strong>
+              (list them), or <strong>not yet</strong> (what's needed); the date; the supervisor's name.</p>
+            <p><strong>How approval is recorded.</strong> Your Notes don't approve anything. If the settings
+              are approved, <strong>your supervisor</strong> writes a small approval record that contains the
+              checksum (SHA-256) of your exact <code>metadata/preprocessing_config.sh</code>, in a folder that
+              they own and you can only read, and tells you its path. The 13-library job in Exercise 11
+              refuses to start without that record, or if your config has changed since (even by one
+              character).</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <p>For which library, if any, would GH4's settings be inappropriate, and on what evidence?</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>What did the checkpoint change?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Outcome (approved / approved with changes / not yet), date, supervisor's name…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex10" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex10">Can be marked complete once verified</label></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="exercise" id="m4-ex11" data-exercise-id="m4-ex11" data-availability="pending" data-requires-approval="true">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number">11</span><h3>Scale-up and handover to Modules 05–06</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data, only after approval</span> <span class="m4-meta-text">New concept: the same reviewed workflow, applied per library, then documented for mapping · about 60–90 min hands-on; array run time not measured</span></p>
+          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p><p><strong>Supervisor approval required.</strong> Even after verification, the 13-library job runs only with your supervisor's approval record for your exact config (Exercise 10). Your own Notes can't unlock it.</p></div>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>After approval, run the <strong>provided array job</strong> with the config your supervisor
+              approved. If they asked for changes, update the config first and have the new version approved:
+              the approval record names one exact config.</p>
+            <ul>
+              <li>Every task first checks your supervisor's approval record, and stops if it is missing, if you could have written it yourself, or if it names a different config.</li>
+              <li>One task per run, each writing only to its own folder.</li>
+              <li>Libraries that are already <strong>DONE</strong> with the same approved config and tool version, such as GH4 when approved as is, are skipped automatically. <strong>STALE</strong> or <strong>INCONSISTENT</strong> ones stop their task, so nothing is overwritten silently.</li>
+              <li>The array reads run, library and expected MD5 from <code>metadata/ena_filereport.tsv</code> (saved in Module 02) <strong>by column name</strong>.</li>
+            </ul>
+            <p>Then QC everything, and hand over a manifest so mapping never has to ask how the reads were made.
+              The largest run (SRR32500066, 27.36&nbsp;GB) will dominate the run time.</p>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>Copy <code>templates/preprocess_array.sbatch</code> to <code>jobs/</code>, fill in its placeholders, and submit it.</li>
+              <li>For each of the 13 tasks, record the status it reported (SKIP / PROCESS / STOP) and why. Resolve any stopped task with your supervisor before continuing.</li>
+              <li>Run FastQC/MultiQC on all processed outputs (as in Exercise 09).</li>
+              <li>Create <code>metadata/processed_reads_manifest.tsv</code> from the 13 <code>provenance.tsv</code> files, one row per run.</li>
+              <li>Write a handover note: what is ready for mapping; libraries needing care; unknowns (library type, UDG, authenticity); which later module addresses each unknown.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>All 13 <code>provenance.tsv</code> files should show the <strong>same</strong> <code>config_sha256</code>. If one doesn't, that library wasn't processed with the approved settings.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Preview command template (not runnable yet)</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p>Step 1: copy the array template (never overwrites), then edit it.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  COURSE_FILES=__COURSE_FILES__
+  [ -d "$COURSE_FILES/templates" ] || { echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1; }
+  if [ -e jobs/preprocess_array.sbatch ]; then echo "kept your existing jobs/preprocess_array.sbatch"
+  else cp "$COURSE_FILES/templates/preprocess_array.sbatch" jobs/ &amp;&amp; echo "copied jobs/preprocess_array.sbatch: now edit it"; fi
+)</div>
+                <p>Step 2: check and submit. It refuses while placeholders remain, and unless your supervisor's approval record names your exact config.</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  COURSE_FILES=__COURSE_FILES__
+  APPROVAL_RECORD=__APPROVAL_RECORD__    # the path your supervisor gave you after Exercise 10
+  case "$COURSE_FILES $APPROVAL_RECORD" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
+  for f in metadata/preprocessing_config.sh jobs/preprocess_array.sbatch; do
+    [ -f "$f" ] || { echo "STOP: $f not found" &gt;&amp;2; exit 1; }
+  done
+  if grep -n -e '__[A-Z_]*__' -e 'EDIT ME' metadata/preprocessing_config.sh jobs/preprocess_array.sbatch; then
+    echo "STOP: the lines above still contain placeholders; fill them in first" &gt;&amp;2; exit 1
+  fi
+  source "$COURSE_FILES/lib/pp_lib.sh"
+  pp_require_approval "$APPROVAL_RECORD"   # stops unless your supervisor approved this exact config
+  sbatch jobs/preprocess_array.sbatch
+)</div>
+                <p>Step 3, after the array has finished: what did each task report?</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  grep -h -E '^(SKIP|PROCESS|DONE)|STOP' jobs/preprocess_all-*.out jobs/preprocess_all-*.err || true
+)</div>
+                <p>Step 4: build the manifest from the 13 provenance files (with a <code>folder</code> column that exposes mismatches).</p>
+                <div class="command-block is-preview">( set -euo pipefail
+  cd __PROJECT_ROOT__
+  M=metadata/processed_reads_manifest.tsv
+  [ ! -e "$M" ] || { echo "STOP: $M exists; move it aside first" &gt;&amp;2; exit 1; }
+  # one row per run, built from the provenance files
+  awk -F'\t' 'FNR == 1 { n++; d = FILENAME; sub(/\/provenance\.tsv$/, "", d); sub(/.*\//, "", d); v[n, "folder"] = d }
+    { v[n, $1] = $2 }
+    END { h = "folder run_accession library_name raw_md5 processed_file output_md5 records_out tool_version config_sha256 job_id finished approved_by approved_on"
+          k = split(h, f, " "); line = f[1]; for (j = 2; j &lt;= k; j++) line = line "\t" f[j]; print line
+          for (i = 1; i &lt;= n; i++) { line = v[i, f[1]]; for (j = 2; j &lt;= k; j++) line = line "\t" v[i, f[j]]; print line } }' \
+    processed_reads/great_auk/*/provenance.tsv &gt; "$M.tmp"
+  mv "$M.tmp" "$M"
+  cut -f 1,2,9 "$M"                      # folder, run_accession, config_sha256
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Could anyone tell from the outputs alone which library each file came from?</li>
+              <li>How does the manifest show that all 13 were processed with the same approved settings?</li>
+              <li>Does every row's <code>folder</code> match its <code>run_accession</code>? What would a mismatch mean?</li>
+              <li>Does every row have <code>approved_by</code> and <code>approved_on</code>? A row without them wasn't processed by the approved array job.</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Which question about these reads can only be answered after mapping, and what in your handover helps answer it?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Status per task, anything stopped, your handover note…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex11" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex11">Can be marked complete once verified</label></div>
+        </section>
+
+        <div class="card m4-guide-card">
+          <h2>Still pending before this module is final</h2>
+          <p>These are not invented here. Until they are known, the commands above keep them as placeholders.</p>
+          <ol>
+            <li><strong>GH4 FastQC:</strong> summary, sequence length (single value or range), Adapter Content (type and starting position), overrepresented sequences, quality and base content near the read ends.</li>
+            <li><strong>13-library MultiQC</strong> general statistics.</li>
+            <li><strong>Tools on Mjolnir:</strong> which of AdapterRemoval, fastp, cutadapt, FastQC, MultiQC and seqtk are installed, with versions, and each tool's help and defaults.</li>
+            <li><strong>Cluster details:</strong> project root, partition and QoS names, and resource limits for the templates.</li>
+            <li><strong>Library facts:</strong> double- or single-stranded; UDG (full or partial); adapter kit.</li>
+            <li><strong>Approval records on Mjolnir:</strong> a folder the supervisor owns that students can read but not write, where approval records are kept.</li>
+            <li><strong>Infrastructure tests on Mjolnir:</strong> the helper and pipeline test scripts must pass there (GNU bash, awk and gzip) before students rely on them.</li>
+          </ol>
+          <p class="placeholder-note">Time estimates on this page are judgements for a master's student who has
+            completed Modules 00–03, not measurements: roughly 5–6 hours per session, plus waiting for jobs and
+            the checkpoint meeting. Compute times are not measured; record yours.</p>
         </div>
 
         <div class="module-footer">
@@ -143,7 +1207,7 @@
     </main>
   </div>
 
-  <script src="../../js/modules-data.js?v=holobase-1"></script>
+  <script src="../../js/modules-data.js?v=holobase-5"></script>
   <script src="../../js/projects-data.js?v=holobase-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-client.js?v=holobase-1"></script>
@@ -157,5 +1221,31 @@
   <script src="../../js/sync-adapter.js?v=holobase-1"></script>
   <script src="../../js/icons.js?v=holobase-1"></script>
   <script src="../../js/app.js?v=holobase-1"></script>
+  <script src="../../js/progress.js?v=holobase-5"></script>
+  <script src="../../js/ancient-dna-lab.js?v=holobase-5"></script>
+  <script>
+    AncientDNALab.mount(document.getElementById("lab-ex02"), {
+      title: "Ancient DNA Lab — read-through and trimming",
+      intro: "Step 1: watch a read with a long insert, then a short one. Step 2: find where the adapter begins and trim it.",
+      insertLength: 140,
+      stages: [
+        { title: "Watch a read", features: ["insert", "animate"] },
+        { title: "Find and trim the adapter", features: ["trim", "minLength"] },
+      ],
+    });
+    AncientDNALab.mount(document.getElementById("lab-ex06"), {
+      title: "Ancient DNA Lab — compare preprocessing strategies",
+      core: false,
+      features: ["filterCompare"],
+      note: "Simulated molecules only. The thresholds are illustrations of a trade-off, not recommendations for the Great Auk data.",
+    });
+    AncientDNALab.mount(document.getElementById("lab-ex07"), {
+      title: "Ancient DNA Lab — molecule ends and read ends",
+      core: false,
+      features: ["termini"],
+      badge: "Schematic illustration · not Great Auk data",
+      note: false,
+    });
+  </script>
 </body>
 </html>
