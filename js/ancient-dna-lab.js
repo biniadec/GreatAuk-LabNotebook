@@ -517,10 +517,10 @@
             el("div", { class: "adna-term__strand" }, [seg("is-adapter", "adapter"), dmg("U"), seg("is-dna", "insert"), dmg("A*"), seg("is-adapter", "adapter")]),
           ])),
         row("3 · Read 1, single-end, 101 cycles",
-          "The read starts at the insert's 5′ end, so a U shows up as T where the reference has C (C→T), most often in the first bases. The 3′ end of the read is the insert's 3′ end only if the insert was shorter than the read and its adapter was found and trimmed; then, in conventional double-stranded libraries, damage on the other strand appears as G→A near the 3′ end. If the insert is longer, or the adapter was missed, the read's 3′ end tells you nothing about the molecule's end.",
+          "The read starts at the insert's 5′ end, so a U shows up as T where the reference has C (C→T), most often in the first bases. The read's 3′ end is reliably the insert's 3′ end when the read reached that end: usually because the insert was shorter than the read and its adapter was found and trimmed (an insert exactly as long as the read also ends there, but no adapter shows it). Then, in conventional double-stranded libraries, damage on the other strand appears as G→A near the 3′ end. If the insert is longer than the read, the read stops before the molecule's end; if the adapter was missed, the end is inside the read rather than at its 3′ end. Either way the 3′ signal is diluted or misplaced, not necessarily absent.",
           el("div", { class: "adna-term__strip" }, [
             el("div", { class: "adna-term__strand" }, [el("span", { class: "adna-term__end", text: "5′" }), dmg("C→T"), seg("is-read", "read"), dmg("G→A"), el("span", { class: "adna-term__end", text: "3′" })]),
-            el("p", { class: "adna-term__case", text: "↳ G→A visible only when the 3′ end was reached and the adapter correctly trimmed." }),
+            el("p", { class: "adna-term__case", text: "↳ G→A shows clearly at the read's 3′ end mainly in reads that reached the molecule's end, usually those whose adapter was correctly trimmed." }),
           ])),
       ]);
       lab.addSection("termini", [

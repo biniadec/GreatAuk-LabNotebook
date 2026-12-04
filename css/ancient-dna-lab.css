@@ -133,10 +133,28 @@
    right edge on narrow screens; the chart's left padding leaves room for the first label. */
 .adna-lab__barlabel { position: absolute; top: 100%; right: 50%; transform: rotate(-45deg); transform-origin: top right; font-size: 0.66rem; color: var(--lab-muted); white-space: nowrap; margin-top: 0.45rem; }
 .adna-lab__hist + .adna-lab__legend { margin-top: 5.4rem; }
-.adna-lab__tablewrap { overflow-x: auto; margin-top: 0.6rem; }
+.adna-lab__tablewrap {
+  overflow-x: auto; margin-top: 0.6rem;
+  /* scroll shadows: a soft edge appears on whichever side has more table to scroll to */
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(11, 41, 66, 0.25), rgba(11, 41, 66, 0)) left / 0.7rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(11, 41, 66, 0.25), rgba(11, 41, 66, 0)) right / 0.7rem 100% no-repeat scroll;
+}
+/* On narrow screens the strategy table scrolls sideways; say so in text, kept in view while scrolling. */
+@media (max-width: 620px) {
+  .adna-lab__tablewrap::before {
+    content: "Scroll sideways to compare all three strategies \2192";
+    position: sticky; left: 0; display: block; width: max-content; max-width: 100%;
+    font-size: 0.78rem; color: var(--lab-muted); padding: 0 0 0.35rem;
+  }
+}
 .adna-lab__table { border-collapse: collapse; font-size: 0.84rem; width: 100%; min-width: 520px; }
 .adna-lab__table th, .adna-lab__table td { border: 1px solid var(--lab-border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
 .adna-lab__table thead th { background: var(--lab-ice); font-weight: 600; }
+.adna-lab__table tbody th { font-weight: 600; min-width: 9rem; }
+.adna-lab__table :is(td, th) { background-clip: padding-box; }
 .adna-lab__table .is-current { background: var(--lab-genomic-bg); font-weight: 700; }
 
 /* ---- v3: Exercise 07 termini diagram (static) ---- */
@@ -152,4 +170,20 @@
 .adna-term__seg.is-read { background: var(--lab-navy); }
 .adna-term__seg.is-adapter { flex: 0 1 5.5rem; background: var(--lab-adapter-line); color: #fff; background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255,255,255,.35) 3px 5px); }
 .adna-term__mark { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 0.8rem; color: var(--lab-adapter-fg); background: var(--lab-adapter-bg); border: 1px dashed var(--lab-adapter-line); border-radius: 4px; padding: 0.15rem 0.3rem; }
-.adna-term__case { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--lab-muted); }
+.adna-term__case { margin: 0.1rem 0 0.5rem; font-size: 0.8rem; color: var(--lab-muted); }
+
+/* Breathing room between the chart, its legend, the comparison table and the notes below it. */
+.adna-lab__legend + .adna-lab__tablewrap { margin-top: 0.9rem; }
+.adna-lab__tablewrap + .adna-lab__hint { margin-top: 0.8rem; }
+@media (min-width: 1100px) { .adna-lab__hist { height: 220px; } }
+
+/* Inside a course card the Lab sits in a frame already: lighter inner rows, no third border. */
+.m4-lab-mount .adna-term__row { border-color: transparent; background: var(--lab-ice); }
+
+@media print {
+  .adna-lab { box-shadow: none; }
+  .adna-lab__tablewrap { overflow: visible; background: none; }
+  .adna-lab__tablewrap::before { display: none; }
+  .adna-lab__table { min-width: 0; }
+  .adna-lab__hist { break-after: avoid; }
+}

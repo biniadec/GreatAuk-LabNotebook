@@ -2458,3 +2458,129 @@ body:not(.auth-ready) .app-shell {
 }
 .exercise[data-availability="pending"] .completion-row label { color: var(--text-muted); }
 .supervisor-lock-status { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.6rem; }
+
+/* ==========================================================================
+   Module 04 layout (Great Auk): wider column, consistent card spacing, tables
+   that wrap (and stack on phones), sticky-bar clearance, print. Scoped to
+   .content-column--m4 / body[data-active-nav="module-04"], so no other course
+   page changes width or spacing.
+   ========================================================================== */
+.content-column--m4 {
+  max-width: 1160px;
+  --m4-pad-y: 1.5rem;
+  --m4-pad-x: 1.75rem;
+  --m4-gap: 1.5rem;
+  --m4-measure: 80ch;
+}
+@media (min-width: 901px) and (max-width: 1279px) {
+  body[data-active-nav="module-04"] .main-content { padding-left: 2rem; padding-right: 2rem; }
+}
+
+/* Running text keeps a comfortable line length; tables, the Lab, command
+   blocks and callout boxes use the full width. */
+.content-column--m4 :is(.module-header, .m4-draft-notice, .m4-guide-card, .objectives-card, .exercise-block, .reveal-body, .m4-availability) > :is(p, ul, ol) {
+  max-width: var(--m4-measure);
+}
+
+/* Cards: one padding, one gap, headings clear of the edges. */
+.content-column--m4 :is(.m4-guide-card, .objectives-card) {
+  padding: var(--m4-pad-y) var(--m4-pad-x);
+  margin-bottom: var(--m4-gap);
+}
+.content-column--m4 .m4-guide-card > h2 { margin: 0 0 0.8rem; }
+.content-column--m4 .m4-guide-card > p { margin: 0.75rem 0; }
+.content-column--m4 :is(.card, .exercise, .m4-availability, .m4-draft-notice) > :last-child { margin-bottom: 0; }
+.content-column--m4 .m4-draft-notice { padding: 1rem var(--m4-pad-x); margin: 0 0 var(--m4-gap); }
+.content-column--m4 .exercise {
+  padding: var(--m4-pad-y) var(--m4-pad-x);
+  margin-bottom: var(--m4-gap);
+  scroll-margin-top: 6rem;            /* anchor jumps land below the sticky progress bar */
+}
+.content-column--m4 .card[id] { scroll-margin-top: 6rem; }
+.content-column--m4 .exercise-block { margin-bottom: 1.25rem; }
+.content-column--m4 .m4-availability { padding: 0.75rem 1rem; margin-bottom: 1.25rem; }
+.content-column--m4 .m4-lab-mount.adna-lab { max-width: none; box-shadow: none; }
+
+/* Tables: header and row-header cells wrap; long paths break after "/";
+   each table gets column proportions that suit its content. */
+.content-column--m4 .comparison-table-wrap { margin: 0.9rem 0; }
+.content-column--m4 .m4-table { font-size: 0.88rem; }
+.content-column--m4 .m4-table :is(th, td) { padding: 0.7rem 0.95rem; overflow-wrap: break-word; }
+.content-column--m4 .m4-table :is(thead th, tbody th) { white-space: normal; }
+.content-column--m4 .m4-table code { font-size: 0.82rem; overflow-wrap: break-word; }
+.content-column--m4 .m4-table--resources td code { white-space: nowrap; }   /* keep each short signature, e.g. fq_first_n IN N OUT, on one line */
+.m4-table--how thead th:nth-child(1)       { width: 30%; }
+.m4-table--how thead th:nth-child(3)       { width: 22%; }
+.m4-table--resources thead th:nth-child(1) { width: 34%; }
+.m4-table--resources thead th:nth-child(2) { width: 36%; }
+.m4-table--where thead th:nth-child(1)     { width: 48%; }
+.m4-table--ex02 thead th:nth-child(1)      { width: 24%; }
+.m4-table--ex02 thead th:nth-child(3)      { width: 28%; }
+.m4-table--ex04 thead th:nth-child(1)      { width: 28%; }
+.m4-table--ex04 thead th:nth-child(2)      { width: 36%; }
+.m4-table--ex08 thead th:nth-child(1)      { width: 17%; }
+.m4-table--ex08 thead th:nth-child(2)      { width: 33%; }
+.m4-table--ex08 thead th:nth-child(3)      { width: 18%; }
+
+/* Phones: each row becomes a small stacked card (row heading, then each
+   value under its column name), instead of tiny columns or a hidden scroll.
+   The ARIA roles in the markup keep the table semantics. */
+@media (max-width: 640px) {
+  .content-column--m4 .m4-table,
+  .content-column--m4 .m4-table :is(tbody, tr, th, td) { display: block; width: auto; }
+  .content-column--m4 .m4-table thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .content-column--m4 .m4-table tbody tr { border-bottom: 1px solid var(--border-soft); padding-bottom: 0.55rem; }
+  .content-column--m4 .m4-table tbody tr:last-child { border-bottom: 0; }
+  .content-column--m4 .m4-table tbody th { padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border-soft); color: var(--navy); }
+  .content-column--m4 .m4-table td { padding: 0.45rem 0.85rem 0; border: 0; }
+  .content-column--m4 .m4-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.1rem;
+  }
+}
+
+/* Sticky progress bar: a clear lower edge, and on phones it spans the column
+   with its label starting to the right of the fixed menu button. */
+.content-column--m4 .module-progress-bar { border-bottom: 1px solid var(--border-soft); }
+.content-column--m4 > .module-progress-bar:first-child { margin-bottom: 1rem; }
+@media (max-width: 900px) {
+  /* The bar is the first thing in the column, so the fixed menu button sits
+     inside it from the start instead of floating over the text. */
+  body[data-active-nav="module-04"] .main-content { padding-top: 0.25rem; }
+  .content-column--m4 .module-progress-bar {
+    margin: 0 -1.25rem var(--m4-gap);
+    padding: 0.85rem 1.25rem 0.95rem 4.4rem;
+    min-height: 4.4rem;
+  }
+}
+@media (max-width: 600px) {
+  .content-column--m4 { --m4-pad-y: 1.15rem; --m4-pad-x: 1rem; --m4-gap: 1.15rem; }
+}
+
+/* Print / PDF: no sidebar or sticky bar, full page width, tables wrap rather
+   than scroll, and charts, diagrams and table rows are not split. */
+@media print {
+  body[data-active-nav="module-04"] :is(.sidebar, .nav-toggle, .sidebar-overlay) { display: none !important; }
+  body[data-active-nav="module-04"] .main-content { margin-left: 0; padding: 0; }
+  body[data-active-nav="module-04"] { background: #fff; }
+  .content-column--m4 { max-width: none; --m4-measure: none; --m4-pad-y: 1rem; --m4-pad-x: 1.1rem; }
+  .content-column--m4 .module-progress-bar,
+  .content-column--m4 .copy-btn { display: none !important; }
+  .content-column--m4 :is(.card, .exercise) { box-shadow: none; }
+  .content-column--m4, .content-column--m4 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .content-column--m4 :is(h1, h2, h3, .exercise-header, .block-label, .m4-meta, .m4-lab-head) { break-after: avoid; }
+  .content-column--m4 :is(.comparison-table-wrap, .adna-lab__tablewrap, .command-block) { overflow: visible; }
+  .content-column--m4 .comparison-table-wrap { break-inside: auto; }
+  /* each exercise starts on a new page, so no heading is left alone at the foot of a page */
+  .content-column--m4 section.exercise { break-before: page; }
+  /* a Lab is kept in one piece (Chrome still splits one taller than a page) */
+  .content-column--m4 .m4-lab-mount.adna-lab { break-inside: avoid; }
+  .content-column--m4 :is(tr, .m4-availability, .command-block, .adna-lab__section, .adna-term__row, .adna-lab__svg, .phylo-diagram, .callout-warning) { break-inside: avoid; }
+  .content-column--m4 .command-block { white-space: pre-wrap; }
+  .content-column--m4 textarea { resize: none; }
+}

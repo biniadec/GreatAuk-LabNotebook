@@ -8,8 +8,8 @@
   <link rel="apple-touch-icon" href="../../assets/holobase-icon-180.png" />
   <title>Module 04 — Pre-processing | Great Auk</title>
   <meta name="description" content="Turn raw-read QC into justified preprocessing decisions, test them on GH4, and scale up reproducibly after a supervisor checkpoint." />
-  <link rel="stylesheet" href="../../css/styles.css?v=holobase-5" />
-  <link rel="stylesheet" href="../../css/ancient-dna-lab.css?v=holobase-5" />
+  <link rel="stylesheet" href="../../css/styles.css?v=holobase-6" />
+  <link rel="stylesheet" href="../../css/ancient-dna-lab.css?v=holobase-6" />
 </head>
 <body data-active-nav="module-04">
 
@@ -104,7 +104,12 @@
     </nav>
 
     <main class="main-content">
-      <div class="content-column">
+      <div class="content-column content-column--m4">
+
+        <div class="module-progress-bar" data-role="module-progress">
+          <div class="progress-label"><span data-role="module-progress-label">0 of 11 exercises complete</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+        </div>
 
         <p class="breadcrumb"><a href="../index.html">Home</a> / Module 04</p>
 
@@ -119,8 +124,12 @@
             are never modified.
           </p>
           <p class="module-intro">
-            Whether the DNA is authentically ancient, and how damaged it is, can only be assessed on
-            mapped reads, in Modules 06–07. Here the job is not to destroy that evidence.
+            A formal, reference-relative damage profile (C→T and G→A rates by read position) needs
+            mapped reads, so it is measured in Modules 06–07, where authenticity is judged together with
+            fragment lengths and contamination evidence. Some evidence of DNA degradation is visible
+            earlier, such as the short inserts revealed by adapter read-through (Exercise 02), but it is
+            indirect and doesn't replace that profile. Here the job is not to destroy the evidence mapping
+            will need.
           </p>
         </header>
 
@@ -158,12 +167,12 @@
         <div class="card m4-guide-card">
           <h2>How this module works</h2>
           <div class="comparison-table-wrap">
-            <table class="comparison-table">
-              <thead><tr><th>Part of each exercise</th><th>Purpose</th><th>For whom</th></tr></thead>
-              <tbody>
-                <tr><th>Concept</th><td>The few ideas you need to do the exercise</td><td>Everyone, required</td></tr>
-                <tr><th>Deep dive</th><td>Nuances, edge cases and tool differences (closed until you open it)</td><td>Optional</td></tr>
-                <tr><th>Task → Hint → Command → Check yourself → Reflection</th><td>Applying the concept to the real GH4 data</td><td>Everyone, required</td></tr>
+            <table class="comparison-table m4-table m4-table--how" role="table">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Part of each exercise</th><th scope="col" role="columnheader">Purpose</th><th scope="col" role="columnheader">For whom</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row"><th scope="row" role="rowheader">Concept</th><td role="cell" data-label="Purpose">The few ideas you need to do the exercise</td><td role="cell" data-label="For whom">Everyone, required</td></tr>
+                <tr role="row"><th scope="row" role="rowheader">Deep dive</th><td role="cell" data-label="Purpose">Nuances, edge cases and tool differences (closed until you open it)</td><td role="cell" data-label="For whom">Optional</td></tr>
+                <tr role="row"><th scope="row" role="rowheader">Task → Hint → Command → Check yourself → Reflection</th><td role="cell" data-label="Purpose">Applying the concept to the real GH4 data</td><td role="cell" data-label="For whom">Everyone, required</td></tr>
               </tbody>
             </table>
           </div>
@@ -191,13 +200,13 @@
             Writing or changing them is not part of the course.
             <span class="m4-tag tested">Tested locally</span> <span class="m4-tag template">Not yet tested on Mjolnir</span></p>
           <div class="comparison-table-wrap">
-            <table class="comparison-table">
-              <thead><tr><th>File</th><th>What it does</th><th>You need to know</th></tr></thead>
-              <tbody>
-                <tr><th><a href="../resources/module-04/fq_helpers.sh"><code>fq_helpers.sh</code></a></th><td><code>fq_check FILE</code>, <code>fq_first_n IN N OUT</code>, <code>fq_every_kth IN K OUT</code>, <code>fq_md5 FILE</code></td><td>How to call them, and that "OK" means validated, while any other message means stop and read it</td></tr>
-                <tr><th><a href="../resources/module-04/lib/pp_lib.sh"><code>lib/pp_lib.sh</code></a></th><td>Processes one run safely and reports each run's status: DONE / ABSENT / STALE / INCONSISTENT</td><td>What the four statuses mean (Exercise 08)</td></tr>
-                <tr><th><a href="../resources/module-04/templates/preprocessing_config.sh"><code>templates/preprocessing_config.sh</code></a></th><td>The <strong>one</strong> file you fill in: tool module, version line and the tool command, from your decision record</td><td>How it mirrors your decision record</td></tr>
-                <tr><th><a href="../resources/module-04/templates/preprocess_GH4.sbatch"><code>templates/preprocess_GH4.sbatch</code></a>, <a href="../resources/module-04/templates/preprocess_array.sbatch"><code>templates/preprocess_array.sbatch</code></a></th><td>Batch scripts that only call <code>pp_lib.sh</code></td><td>Which placeholders to fill (partition, QoS, resources, course-files path)</td></tr>
+            <table class="comparison-table m4-table m4-table--resources" role="table">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">File</th><th scope="col" role="columnheader">What it does</th><th scope="col" role="columnheader">You need to know</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/fq_helpers.sh"><code>fq_helpers.sh</code></a></th><td role="cell" data-label="What it does"><code>fq_check FILE</code>, <code>fq_first_n IN N OUT</code>, <code>fq_every_kth IN K OUT</code>, <code>fq_md5 FILE</code></td><td role="cell" data-label="You need to know">How to call them, and that "OK" means validated, while any other message means stop and read it</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/lib/pp_lib.sh"><code>lib/<wbr>pp_lib.sh</code></a></th><td role="cell" data-label="What it does">Processes one run safely and reports each run's status: DONE / ABSENT / STALE / INCONSISTENT</td><td role="cell" data-label="You need to know">What the four statuses mean (Exercise 08)</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/templates/preprocessing_config.sh"><code>templates/<wbr>preprocessing_config.sh</code></a></th><td role="cell" data-label="What it does">The <strong>one</strong> file you fill in: tool module, version line and the tool command, from your decision record</td><td role="cell" data-label="You need to know">How it mirrors your decision record</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/templates/preprocess_GH4.sbatch"><code>templates/<wbr>preprocess_GH4.sbatch</code></a>, <a href="../resources/module-04/templates/preprocess_array.sbatch"><code>templates/<wbr>preprocess_array.sbatch</code></a></th><td role="cell" data-label="What it does">Batch scripts that only call <code>pp_lib.sh</code></td><td role="cell" data-label="You need to know">Which placeholders to fill (partition, QoS, resources, course-files path)</td></tr>
               </tbody>
             </table>
           </div>
@@ -217,18 +226,18 @@
           <p>Project-relative paths, as in Modules 02–03. <code>__PROJECT_ROOT__</code> is your own project
             folder on Mjolnir.</p>
           <div class="comparison-table-wrap">
-            <table class="comparison-table">
-              <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
-              <tbody>
-                <tr><th><code>raw_reads/great_auk/&lt;RUN&gt;/&lt;RUN&gt;.fastq.gz</code></th><td>Raw FASTQs (read-only)</td></tr>
-                <tr><th><code>analysis/raw_qc/…</code></th><td>Module 03 outputs</td></tr>
-                <tr><th><code>analysis/preprocessing/pilot/</code></th><td>Pilot subsets and pilot runs (Exercises 03–06)</td></tr>
-                <tr><th><code>processed_reads/great_auk/&lt;RUN&gt;/&lt;RUN&gt;_&lt;LIB&gt;.processed.fastq.gz</code></th><td>Processed reads, one folder per run</td></tr>
-                <tr><th><code>processed_reads/great_auk/&lt;RUN&gt;/provenance.tsv</code>, <code>.md5</code>, <code>.done</code>, <code>reports/</code></th><td>What made each output; written by <code>pp_lib.sh</code></td></tr>
-                <tr><th><code>analysis/processed_qc/fastqc/</code>, <code>analysis/processed_qc/multiqc/</code></th><td>QC after processing</td></tr>
-                <tr><th><code>metadata/preprocessing_decisions.md</code>, <code>metadata/processed_reads_manifest.tsv</code></th><td>Decision record and handover manifest</td></tr>
-                <tr><th><code>metadata/preprocessing_config.sh</code></th><td>The approved settings as code (from the template; its checksum is stored with every output)</td></tr>
-                <tr><th><code>jobs/</code></th><td>Batch scripts and logs (create it <strong>before</strong> submitting: Slurm can't write a log into a folder that doesn't exist)</td></tr>
+            <table class="comparison-table m4-table m4-table--where" role="table">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Path</th><th scope="col" role="columnheader">What it holds</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row"><th scope="row" role="rowheader"><code>raw_reads/<wbr>great_auk/<wbr>&lt;RUN&gt;/<wbr>&lt;RUN&gt;.fastq.gz</code></th><td role="cell" data-label="What it holds">Raw FASTQs (read-only)</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>analysis/<wbr>raw_qc/<wbr>…</code></th><td role="cell" data-label="What it holds">Module 03 outputs</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>analysis/<wbr>preprocessing/<wbr>pilot/<wbr></code></th><td role="cell" data-label="What it holds">Pilot subsets and pilot runs (Exercises 03–06)</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>processed_reads/<wbr>great_auk/<wbr>&lt;RUN&gt;/<wbr>&lt;RUN&gt;_&lt;LIB&gt;.processed.fastq.gz</code></th><td role="cell" data-label="What it holds">Processed reads, one folder per run</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>processed_reads/<wbr>great_auk/<wbr>&lt;RUN&gt;/<wbr>provenance.tsv</code>, <code>.md5</code>, <code>.done</code>, <code>reports/<wbr></code></th><td role="cell" data-label="What it holds">What made each output; written by <code>pp_lib.sh</code></td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>analysis/<wbr>processed_qc/<wbr>fastqc/<wbr></code>, <code>analysis/<wbr>processed_qc/<wbr>multiqc/<wbr></code></th><td role="cell" data-label="What it holds">QC after processing</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>metadata/<wbr>preprocessing_decisions.md</code>, <code>metadata/<wbr>processed_reads_manifest.tsv</code></th><td role="cell" data-label="What it holds">Decision record and handover manifest</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>metadata/<wbr>preprocessing_config.sh</code></th><td role="cell" data-label="What it holds">The approved settings as code (from the template; its checksum is stored with every output)</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><code>jobs/<wbr></code></th><td role="cell" data-label="What it holds">Batch scripts and logs (create it <strong>before</strong> submitting: Slurm can't write a log into a folder that doesn't exist)</td></tr>
               </tbody>
             </table>
           </div>
@@ -237,11 +246,6 @@
             processing) ends with a signed-off workflow, 13 processed libraries and a handover. The
             <strong>supervisor checkpoint (Exercise 10)</strong> sits between the GH4 work and the
             13-library scale-up.</p>
-        </div>
-
-        <div class="module-progress-bar" data-role="module-progress">
-          <div class="progress-label"><span data-role="module-progress-label">0 of 11 exercises complete</span></div>
-          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
         </div>
 
         <!-- ============================================================ -->
@@ -338,12 +342,12 @@
             <span class="block-label">Concept</span>
             <p>Three different lengths are easy to confuse:</p>
             <div class="comparison-table-wrap">
-              <table class="comparison-table">
-                <thead><tr><th>Length</th><th>What it is</th><th>Here</th></tr></thead>
-                <tbody>
-                  <tr><th>Read length</th><td>How many cycles the sequencer ran</td><td>101 on average (verify in Exercise 01)</td></tr>
-                  <tr><th>Sequenced-insert length</th><td>Genomic bases between the two adapters in the library molecule that was sequenced</td><td>Unknown per read</td></tr>
-                  <tr><th>Original molecule length</th><td>Length of the DNA fragment as it existed in the specimen</td><td>Can only be estimated</td></tr>
+              <table class="comparison-table m4-table m4-table--ex02" role="table">
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Length</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Here</th></tr></thead>
+                <tbody role="rowgroup">
+                  <tr role="row"><th scope="row" role="rowheader">Read length</th><td role="cell" data-label="What it is">How many cycles the sequencer ran</td><td role="cell" data-label="Here">101 on average (verify in Exercise 01)</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Sequenced-insert length</th><td role="cell" data-label="What it is">Genomic bases between the two adapters in the library molecule that was sequenced</td><td role="cell" data-label="Here">Unknown per read</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Original molecule length</th><td role="cell" data-label="What it is">Length of the DNA fragment as it existed in the specimen</td><td role="cell" data-label="Here">Can only be estimated</td></tr>
                 </tbody>
               </table>
             </div>
@@ -389,7 +393,7 @@
           <div class="exercise-block">
             <span class="block-label check">Check yourself</span>
             <ul>
-              <li>A trimmed GH4 read is 101&nbsp;bp long. What do you know, and not know, about its molecule?</li>
+              <li>Suppose a trimmed GH4 read were 101&nbsp;bp long (a hypothetical example, not a measured GH4 value). What would you know, and not know, about its molecule?</li>
               <li>Name one reason a trimmed read's length might differ from the original molecule's length.</li>
             </ul>
           </div>
@@ -420,11 +424,11 @@
             </ol>
             <p><strong>Candidate prefixes</strong> (common Illumina chemistries, to test, not to assume):</p>
             <div class="comparison-table-wrap">
-              <table class="comparison-table">
-                <thead><tr><th>Candidate</th><th>Prefix</th></tr></thead>
-                <tbody>
-                  <tr><th>TruSeq-style / Illumina Universal</th><td><code>AGATCGGAAGAGC</code></td></tr>
-                  <tr><th>Nextera-style</th><td><code>CTGTCTCTTATACACATCT</code></td></tr>
+              <table class="comparison-table m4-table m4-table--ex03" role="table">
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Candidate</th><th scope="col" role="columnheader">Prefix</th></tr></thead>
+                <tbody role="rowgroup">
+                  <tr role="row"><th scope="row" role="rowheader">TruSeq-style / Illumina Universal</th><td role="cell" data-label="Prefix"><code>AGATCGGAAGAGC</code></td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Nextera-style</th><td role="cell" data-label="Prefix"><code>CTGTCTCTTATACACATCT</code></td></tr>
                 </tbody>
               </table>
             </div>
@@ -520,13 +524,13 @@
             <p>Four decisions matter most. None has a universal right answer. Yours must be justified by
               <strong>your</strong> GH4 evidence, and stays provisional until the pilot and the checkpoint.</p>
             <div class="comparison-table-wrap">
-              <table class="comparison-table">
-                <thead><tr><th>Decision</th><th>Risk if too lenient</th><th>Risk if too strict</th></tr></thead>
-                <tbody>
-                  <tr><th>Adapter trimming (sequence, overlap, mismatches)</th><td>Adapter left in → mismatches, failed or wrong mappings</td><td>Genuine bases trimmed by chance (false trimming)</td></tr>
-                  <tr><th>Minimum length</th><td>Very short reads map ambiguously, or to the wrong organism</td><td>Short, genuine historical molecules discarded</td></tr>
-                  <tr><th>Quality trimming / filtering</th><td>Error-rich bases kept</td><td>Reads shortened or discarded; read ends (where damage lies) removed</td></tr>
-                  <tr><th>Fixed trimming of read ends</th><td>—</td><td>Erases the damage signal needed later: <strong>not done at preprocessing</strong></td></tr>
+              <table class="comparison-table m4-table m4-table--ex04" role="table">
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Decision</th><th scope="col" role="columnheader">Risk if too lenient</th><th scope="col" role="columnheader">Risk if too strict</th></tr></thead>
+                <tbody role="rowgroup">
+                  <tr role="row"><th scope="row" role="rowheader">Adapter trimming (sequence, overlap, mismatches)</th><td role="cell" data-label="Risk if too lenient">Adapter left in → mismatches, failed or wrong mappings</td><td role="cell" data-label="Risk if too strict">Genuine bases trimmed by chance (false trimming)</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Minimum length</th><td role="cell" data-label="Risk if too lenient">Very short reads map ambiguously, or to the wrong organism</td><td role="cell" data-label="Risk if too strict">Short, genuine historical molecules discarded</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Quality trimming / filtering</th><td role="cell" data-label="Risk if too lenient">Error-rich bases kept</td><td role="cell" data-label="Risk if too strict">Reads shortened or discarded; read ends (where damage lies) removed</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Fixed trimming of read ends</th><td role="cell" data-label="Risk if too lenient">—</td><td role="cell" data-label="Risk if too strict">Erases the damage signal needed later: <strong>not done at preprocessing</strong></td></tr>
                 </tbody>
               </table>
             </div>
@@ -796,7 +800,7 @@
               <div class="reveal-body">
                 <ul>
                   <li><strong>Read ends are not the specimen's molecule ends.</strong> Library preparation works on the molecule's ends before adapters are added. End repair fills in or trims single-stranded overhangs; depending on the protocol, other steps can add or remove a base. So the ends that get sequenced can differ by a few bases from the molecule as it was in the specimen. The G→A signal itself comes from end repair: a polymerase copies a U on the other strand as A.</li>
-                  <li><strong>The 3′ end in single-end data.</strong> The read's 5′ end is the sequenced insert's 5′ end. Its 3′ end is the insert's 3′ end <strong>only if</strong> the insert was shorter than the read <strong>and</strong> the adapter was found and trimmed correctly. "No adapter detected" means "3′ end uncertain": the insert may be longer than the read, the adapter may have been missed, or the insert may be about read-length. False trimming (Exercise 03) can also remove a few genuine 3′ bases.</li>
+                  <li><strong>The 3′ end in single-end data.</strong> The read's 5′ end is the sequenced insert's 5′ end. Its 3′ end is reliably the insert's 3′ end only when the read reached that end: the insert was shorter than the read <strong>and</strong> the adapter was found and trimmed correctly (an insert exactly as long as the read also ends there, but no adapter shows it). "No adapter detected" means "3′ end uncertain": the insert may be longer than the read, the adapter may have been missed, or the insert may be about read-length. False trimming (Exercise 03) can also remove a few genuine 3′ bases.</li>
                   <li><strong>Full versus partial UDG.</strong> Full UDG treatment removes almost all uracils, so little damage signal remains. Partial treatment removes most of them but deliberately leaves some at the very terminal positions. That keeps a small signal for authentication while reducing damage-induced errors elsewhere. Library facts like these decide what pattern to expect in Module 07.</li>
                   <li><strong>Before mapping.</strong> Without a reference you can't measure substitutions, so there's no formal damage profile at this stage. Some indirect hints can be looked at, such as base composition at read ends (FastQC). They don't measure damage and can have other causes (Module 03, Exercise 7).</li>
                 </ul>
@@ -856,13 +860,13 @@
             </ul>
             <p><strong>Reading the status.</strong> Every run is in one of four states:</p>
             <div class="comparison-table-wrap">
-              <table class="comparison-table">
-                <thead><tr><th>Status</th><th>Meaning</th><th>The job…</th><th>You…</th></tr></thead>
-                <tbody>
-                  <tr><th>ABSENT</th><td>Not processed yet</td><td>processes it</td><td>—</td></tr>
-                  <tr><th>DONE</th><td>Valid output, checksum matches, same config and tool version</td><td>skips it</td><td>nothing to do</td></tr>
-                  <tr><th>STALE</th><td>Valid output, but made with a different config or tool version</td><td>stops</td><td>discuss with your supervisor; to redo, <em>move</em> the folder aside</td></tr>
-                  <tr><th>INCONSISTENT</th><td>Something doesn't add up (marker without output, checksum mismatch, invalid file…)</td><td>stops, changes nothing</td><td>report it; never delete, move aside after review</td></tr>
+              <table class="comparison-table m4-table m4-table--ex08" role="table">
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Meaning</th><th scope="col" role="columnheader">The job…</th><th scope="col" role="columnheader">You…</th></tr></thead>
+                <tbody role="rowgroup">
+                  <tr role="row"><th scope="row" role="rowheader">ABSENT</th><td role="cell" data-label="Meaning">Not processed yet</td><td role="cell" data-label="The job…">processes it</td><td role="cell" data-label="You…">—</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">DONE</th><td role="cell" data-label="Meaning">Valid output, checksum matches, same config and tool version</td><td role="cell" data-label="The job…">skips it</td><td role="cell" data-label="You…">nothing to do</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">STALE</th><td role="cell" data-label="Meaning">Valid output, but made with a different config or tool version</td><td role="cell" data-label="The job…">stops</td><td role="cell" data-label="You…">discuss with your supervisor; to redo, <em>move</em> the folder aside</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">INCONSISTENT</th><td role="cell" data-label="Meaning">Something doesn't add up (marker without output, checksum mismatch, invalid file…)</td><td role="cell" data-label="The job…">stops, changes nothing</td><td role="cell" data-label="You…">report it; never delete, move aside after review</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1222,7 +1226,7 @@
   <script src="../../js/icons.js?v=holobase-1"></script>
   <script src="../../js/app.js?v=holobase-1"></script>
   <script src="../../js/progress.js?v=holobase-5"></script>
-  <script src="../../js/ancient-dna-lab.js?v=holobase-5"></script>
+  <script src="../../js/ancient-dna-lab.js?v=holobase-6"></script>
   <script>
     AncientDNALab.mount(document.getElementById("lab-ex02"), {
       title: "Ancient DNA Lab — read-through and trimming",
