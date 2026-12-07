@@ -217,13 +217,17 @@
       return;
     }
 
-    const exerciseNumber = firstIncompleteIndex + 1;
     const exerciseId = targetModule.exerciseIds[firstIncompleteIndex];
+    // Name the exercise by its own number (m4-ex07 -> "Exercise 7"), not its position in the
+    // list, so an unnumbered item such as Module 04's Preflight doesn't shift the numbering.
+    const numbered = /-ex(\d+)$/.exec(exerciseId);
+    const named = targetModule.exerciseLabels && targetModule.exerciseLabels[exerciseId];
+    const exerciseLabel = named || `Exercise ${numbered ? parseInt(numbered[1], 10) : firstIncompleteIndex + 1}`;
     const isFirst = firstIncompleteIndex === 0;
     const href = `modules/${targetModule.slug}.html#${exerciseId}`;
 
     labelEl.textContent = `Module ${targetModule.number}`;
-    titleEl.textContent = isFirst ? "Start with Exercise 1" : `Exercise ${exerciseNumber}`;
+    titleEl.textContent = isFirst ? `Start with ${exerciseLabel}` : (named ? `Continue with ${exerciseLabel}` : exerciseLabel);
     subEl.textContent = targetModule.summary;
     ctaEl.textContent = "Go to Exercise →";
     compactLink.href = href;
