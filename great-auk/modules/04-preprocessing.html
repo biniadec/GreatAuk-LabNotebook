@@ -183,6 +183,7 @@
             <li><span class="m4-tag checkpoint">Research checkpoint</span> a decision that needs supervisor sign-off</li>
             <li><span class="m4-tag needs-qc">Needs GH4 QC</span> depends on your own FastQC/MultiQC observations</li>
             <li><span class="m4-tag tested">Tested locally</span> provided course infrastructure, tested on synthetic data on a laptop (bash 3.2, BSD awk, Apple gzip, GNU md5sum); <strong>not tested on Mjolnir</strong></li>
+            <li><span class="m4-tag tested">Tested on Mjolnir</span> a command run on Mjolnir by the course team (date given with the command)</li>
             <li><span class="m4-tag template">Mjolnir template</span> must be checked on Mjolnir before use; contains placeholders</li>
             <li><span class="m4-tag pending">Awaiting dataset/HPC verification</span> a practical exercise that depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources not yet verified. Its commands are shown only as previews (no Copy button), and it can't be marked complete yet.</li>
           </ul>
@@ -256,7 +257,7 @@
             <div class="exercise-title"><span class="exercise-number" aria-hidden="true">P</span><h3>Preflight: verify the GH4 file that enters preprocessing</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
-          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag template">Mjolnir template</span> <span class="m4-meta-text">New concept: a verified, unchangeable input · about 10 min, plus a download only if your file is missing</span></p>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag tested">Tested on Mjolnir</span> <span class="m4-meta-text">New concept: a verified, unchangeable input · about 10 min, plus a download only if your file is missing</span></p>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>Module 02 showed you how to obtain the Great Auk reads: they are public, archived at ENA under
@@ -316,13 +317,13 @@
             <details class="reveal">
               <summary>Show command</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag template">Mjolnir template</span> Not run on Mjolnir. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
+                <p class="cmd-status"><span class="m4-tag tested">Tested on Mjolnir</span> Smoke-tested on Mjolnir on 7 December 2026, both when the file was already there and when it had to be downloaded. Replace <code>__PROJECT_ROOT__</code> first; until you do, the block stops before doing anything.</p>
                 <p>Login node is fine: it reads one 1.6&nbsp;GB file, and downloads it only if it's missing
                   (the same ordinary transfer as in Module 02).</p>
                 <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__                        # your own project folder on Mjolnir
   RUN=SRR32500061                            # GH4
-  URL=https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR325/061/SRR32500061/SRR32500061.fastq.gz
+  URL=ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR325/061/SRR32500061/SRR32500061.fastq.gz
   SIZE=1639555184                            # fastq_bytes on ENA
   MD5=1172900a7bc06532a413ab4df56ee794       # fastq_md5 on ENA
   DIR=raw_reads/great_auk/$RUN
@@ -354,7 +355,7 @@
 )"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__                        # your own project folder on Mjolnir
   RUN=SRR32500061                            # GH4
-  URL=https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR325/061/SRR32500061/SRR32500061.fastq.gz
+  URL=ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR325/061/SRR32500061/SRR32500061.fastq.gz
   SIZE=1639555184                            # fastq_bytes on ENA
   MD5=1172900a7bc06532a413ab4df56ee794       # fastq_md5 on ENA
   DIR=raw_reads/great_auk/$RUN
