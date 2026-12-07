@@ -87,10 +87,15 @@
       status: "active",
       summary:
         "Turn the raw-read QC into justified preprocessing decisions, test them on GH4, and scale up reproducibly to all 13 libraries after a supervisor checkpoint.",
+      // The Preflight comes first: it verifies the GH4 FASTQ against ENA before preprocessing.
+      // m4-ex01..m4-ex11 keep their IDs (saved progress is keyed on them).
       exerciseIds: [
+        "m4-preflight-ena",
         "m4-ex01", "m4-ex02", "m4-ex03", "m4-ex04", "m4-ex05", "m4-ex06",
         "m4-ex07", "m4-ex08", "m4-ex09", "m4-ex10", "m4-ex11",
       ],
+      // Display names for IDs without an exercise number (home.js "continue" card).
+      exerciseLabels: { "m4-preflight-ena": "the Preflight" },
       // Student preview: practical exercises that depend on unverified GH4 QC observations,
       // Mjolnir tools/settings or cluster resources. They are readable but can't be marked
       // complete (progress.js), don't count towards progress (home.js, supervisor.js), and

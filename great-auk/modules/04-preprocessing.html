@@ -241,12 +241,171 @@
               </tbody>
             </table>
           </div>
+          <p><strong>Start with the Preflight.</strong> It verifies that the GH4 file entering preprocessing is
+            the public archived file, before anything else touches it.</p>
           <p><strong>Two sessions.</strong> Session A (Exercises 01–06, evidence and decisions) ends with a
             provisional decision record backed by a pilot. Session B (Exercises 07–11, reproducible
             processing) ends with a signed-off workflow, 13 processed libraries and a handover. The
             <strong>supervisor checkpoint (Exercise 10)</strong> sits between the GH4 work and the
             13-library scale-up.</p>
         </div>
+
+        <!-- ============================================================ -->
+        <section class="exercise m4-preflight" id="m4-preflight-ena" data-exercise-id="m4-preflight-ena">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number" aria-hidden="true">P</span><h3>Preflight: verify the GH4 file that enters preprocessing</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag template">Mjolnir template</span> <span class="m4-meta-text">New concept: a verified, unchangeable input · about 10 min, plus a download only if your file is missing</span></p>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Module 02 showed you how to obtain the Great Auk reads: they are public, archived at ENA under
+              BioProject PRJNA1228327 (BioSample SAMN47047800, specimen NHMD153070, Eldey 1844). This preflight
+              does something different. Before preprocessing changes anything, you establish that the
+              <strong>exact file</strong> entering Module 04 is still the public archived file, byte for byte,
+              and you protect it from accidental changes.</p>
+            <p>That is what makes your preprocessing reproducible: anyone can fetch the same file from ENA,
+              check it the same way, and start from exactly where you started.</p>
+            <ul>
+              <li><strong>If you already have GH4</strong> (from Module 02 or the course's prepared data), the
+                command only verifies it. <strong>Nothing is downloaded</strong> and the file isn't replaced.</li>
+              <li><strong>Only if the file is missing</strong> does the command download it from ENA, as a fallback.</li>
+              <li>You don't redo Modules 01–03. If your file verifies, your Module 03 FastQC results describe the
+                archived file.</li>
+              <li>You need only GH4 (SRR32500061) now. Whether and when to fetch the other 12 runs is decided at
+                the supervisor checkpoint.</li>
+            </ul>
+          </div>
+          <div class="exercise-block m4-deep-dive">
+            <details class="reveal">
+              <summary>Deep dive (optional)</summary>
+              <div class="reveal-body">
+                <ul>
+                  <li><strong>What read-only does and doesn't protect.</strong> Removing write permission stops
+                    accidental overwrites, such as a <code>&gt;</code> redirect or a tool pointed at the wrong output.
+                    It doesn't stop deletion if the folder is writable. The lasting safeguard is the checksum: you
+                    can re-verify the file against ENA at any time, and later steps record that they read this
+                    exact file.</li>
+                  <li><strong>Why the download goes to <code>.part</code> first.</strong> An interrupted download
+                    leaves a truncated file that looks like a FASTQ. Only a file that passes both checks gets the
+                    real name, so a half-finished download can never be mistaken for GH4.</li>
+                  <li><strong>A link to a shared copy.</strong> If your <code>raw_reads</code> file is a link to a
+                    copy someone else manages, the command verifies it and leaves its permissions alone.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>On ENA, find run <strong>SRR32500061</strong> and record from its metadata: library name, layout,
+                instrument, read count, base count, FASTQ file size (bytes) and FASTQ MD5.</li>
+              <li>Calculate the average read length: base count ÷ read count.</li>
+              <li>From your project folder, run the command below. It verifies your existing GH4 file (or
+                downloads it, only if it's missing), checks size and MD5 against ENA, and only then makes it
+                read-only.</li>
+              <li>Copy the command's last two lines into your notes: the MD5 result and the permissions line.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>On the run's ENA page, show the read-file columns (file size and MD5) if they're hidden. The size is
+              given in bytes: compare every digit, not a size rounded to GB.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Show command</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag template">Mjolnir template</span> Not run on Mjolnir. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
+                <p>Login node is fine: it reads one 1.6&nbsp;GB file, and downloads it only if it's missing
+                  (the same ordinary transfer as in Module 02).</p>
+                <div class="command-block" data-command="( set -euo pipefail
+  cd __PROJECT_ROOT__                        # your own project folder on Mjolnir
+  RUN=SRR32500061                            # GH4
+  URL=https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR325/061/SRR32500061/SRR32500061.fastq.gz
+  SIZE=1639555184                            # fastq_bytes on ENA
+  MD5=1172900a7bc06532a413ab4df56ee794       # fastq_md5 on ENA
+  DIR=raw_reads/great_auk/$RUN
+  F=$DIR/$RUN.fastq.gz
+  check() {                                  # size first (instant), then MD5 (about a minute)
+    S=$(stat -L -c %s &quot;$1&quot;)
+    [ &quot;$S&quot; = &quot;$SIZE&quot; ] || { echo &quot;Size is $S bytes, ENA lists $SIZE&quot; &gt;&amp;2; return 1; }
+    echo &quot;$MD5  $1&quot; | md5sum -c -
+  }
+  if [ -L &quot;$F&quot; ] &amp;&amp; [ ! -e &quot;$F&quot; ]; then
+    echo &quot;STOP: $F is a link to a file that no longer exists; tell your supervisor&quot; &gt;&amp;2; exit 1
+  fi
+  if [ -e &quot;$F&quot; ]; then
+    echo &quot;You already have $F: verifying it, not downloading.&quot;
+    check &quot;$F&quot; || { echo &quot;STOP: leave the file as it is and tell your supervisor&quot; &gt;&amp;2; exit 1; }
+  else
+    echo &quot;$F is missing: downloading it from ENA.&quot;
+    mkdir -p &quot;$DIR&quot;
+    wget -c -O &quot;$F.part&quot; &quot;$URL&quot;              # -c resumes an interrupted download
+    check &quot;$F.part&quot; || { echo &quot;STOP: the download doesn&#x27;t match ENA; delete $F.part and run this again&quot; &gt;&amp;2; exit 1; }
+    mv &quot;$F.part&quot; &quot;$F&quot;                        # only a verified file gets the real name
+  fi
+  if [ -L &quot;$F&quot; ]; then
+    echo &quot;$F links to a shared copy: verified, its permissions left as they are.&quot;
+  else
+    chmod a-w &quot;$F&quot; || echo &quot;Couldn&#x27;t remove write permission (not your file?): tell your supervisor&quot;
+  fi
+  stat -L -c &#x27;%A  %s bytes  %n&#x27; &quot;$F&quot;
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__                        # your own project folder on Mjolnir
+  RUN=SRR32500061                            # GH4
+  URL=https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR325/061/SRR32500061/SRR32500061.fastq.gz
+  SIZE=1639555184                            # fastq_bytes on ENA
+  MD5=1172900a7bc06532a413ab4df56ee794       # fastq_md5 on ENA
+  DIR=raw_reads/great_auk/$RUN
+  F=$DIR/$RUN.fastq.gz
+  check() {                                  # size first (instant), then MD5 (about a minute)
+    S=$(stat -L -c %s "$1")
+    [ "$S" = "$SIZE" ] || { echo "Size is $S bytes, ENA lists $SIZE" &gt;&amp;2; return 1; }
+    echo "$MD5  $1" | md5sum -c -
+  }
+  if [ -L "$F" ] &amp;&amp; [ ! -e "$F" ]; then
+    echo "STOP: $F is a link to a file that no longer exists; tell your supervisor" &gt;&amp;2; exit 1
+  fi
+  if [ -e "$F" ]; then
+    echo "You already have $F: verifying it, not downloading."
+    check "$F" || { echo "STOP: leave the file as it is and tell your supervisor" &gt;&amp;2; exit 1; }
+  else
+    echo "$F is missing: downloading it from ENA."
+    mkdir -p "$DIR"
+    wget -c -O "$F.part" "$URL"              # -c resumes an interrupted download
+    check "$F.part" || { echo "STOP: the download doesn't match ENA; delete $F.part and run this again" &gt;&amp;2; exit 1; }
+    mv "$F.part" "$F"                        # only a verified file gets the real name
+  fi
+  if [ -L "$F" ]; then
+    echo "$F links to a shared copy: verified, its permissions left as they are."
+  else
+    chmod a-w "$F" || echo "Couldn't remove write permission (not your file?): tell your supervisor"
+  fi
+  stat -L -c '%A  %s bytes  %n' "$F"
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Does base count ÷ read count give 101&nbsp;bp?</li>
+              <li>Does the MD5 in the verification command match the MD5 you recorded from ENA, and did the
+                command report <code>OK</code>?</li>
+              <li>Does the byte size in the last line match ENA's file size exactly?</li>
+              <li>Is the run single-end or paired-end?</li>
+              <li>Did the command verify an existing file or download one? Is the file now read-only (no
+                <code>w</code> in its permissions), unless it's a link to a shared copy?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Why does a matching MD5 provide stronger evidence than a matching file size?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="The ENA values you recorded, your average read length, and the last two lines of the command's output…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-preflight-ena" data-role="complete-checkbox" /><label for="complete-m4-preflight-ena">Mark this exercise complete</label></div>
+        </section>
 
         <!-- ============================================================ -->
         <section class="exercise" id="m4-ex01" data-exercise-id="m4-ex01" data-availability="pending">
@@ -1211,7 +1370,7 @@
     </main>
   </div>
 
-  <script src="../../js/modules-data.js?v=holobase-5"></script>
+  <script src="../../js/modules-data.js?v=holobase-7"></script>
   <script src="../../js/projects-data.js?v=holobase-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-client.js?v=holobase-1"></script>
