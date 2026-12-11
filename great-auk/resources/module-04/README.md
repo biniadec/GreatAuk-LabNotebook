@@ -11,14 +11,20 @@ read their messages; writing or changing them is not part of the course.
 | `templates/preprocess_GH4.sbatch` | Batch job for GH4 (SRR32500061) only (Exercise 08). |
 | `templates/preprocess_array.sbatch` | Array job for all 13 libraries (Exercise 11). Every task stops unless the supervisor's approval record names the exact config in use. |
 | `tests/helpers/run_helper_tests.sh` | 82 regression checks for `fq_helpers.sh`. |
-| `tests/pipeline/run_pipeline_tests.sh` | 60 regression checks for `pp_lib.sh` and both templates, with a stand-in tool and simulated Slurm. |
+| `tests/pipeline/run_pipeline_tests.sh` | 67 regression checks for `pp_lib.sh` and both templates, with a stand-in tool and simulated Slurm, run from a read-only copy of this folder. |
 
 ## Status: read before use
 
 - **[TESTED LOCALLY]** The helpers, `pp_lib.sh` and both templates pass all checks on a laptop
   (macOS: bash 3.2, BSD awk, Apple gzip, GNU md5sum), on synthetic data only.
-- **Not tested on Mjolnir.** Before students rely on them, run both test scripts on Mjolnir
-  (GNU bash, awk and gzip):
+- **[TESTED ON MJOLNIR, previous version]** The course team ran the previous version of these files on
+  Mjolnir, with a real adapter-trimming tool. That run found two problems, fixed in this version:
+  1. The tool wrote to a temporary name without `.gz`, so tools that choose compression from the output
+     name (cutadapt, fastp) wrote plain text. `pp_process` now gives the tool a temporary name ending in
+     `.fastq.gz` (inside a `*.partial.*` folder) and refuses output that is not gzip.
+  2. Templates copied from a read-only install stayed read-only, so students could not edit them. The
+     course commands now run `chmod u+w` on their own copies; the installed files stay read-only.
+- **Re-run both test scripts on Mjolnir** (GNU bash, awk and gzip) after installing this version:
 
   ```bash
   bash tests/helpers/run_helper_tests.sh
@@ -69,3 +75,20 @@ manifest then show that. The site also keeps Exercise 11 locked (it is listed in
 
 Keep the folder structure as it is (`fq_helpers.sh` next to `lib/`), because `pp_lib.sh` finds the
 helpers relative to itself. The batch templates point to this folder through `__COURSE_FILES__`.
+
+## Installing on Mjolnir (shared course folder)
+
+Students need one shared folder holding these files. **That folder does not exist yet**: it must be
+created by the people who run Mjolnir for the course (for example under the course project's
+`/projects/<project>/apps/` area). It must be:
+
+- readable by every student account on the course (read and execute on every directory);
+- writable only by the course team, and set read-only after installing (`chmod -R a-w`);
+- a copy of this folder at the commit the site points to, with the layout unchanged.
+
+Until it exists, the course page shows `__COURSE_FILES__` and the exercises that use it stay locked.
+When it exists, the course team sets that path in one place in the page source, re-runs both test
+scripts from the installed folder, and unlocks the exercises.
+
+Students never edit the installed files. The course commands copy the templates into the student's
+own project and make those copies writable (`chmod u+w`).

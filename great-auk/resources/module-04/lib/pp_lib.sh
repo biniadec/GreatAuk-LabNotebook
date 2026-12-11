@@ -19,14 +19,15 @@
 #
 # Policy for existing outputs (never deleted or overwritten automatically):
 #   DONE          output valid, checksum matches, made with the CURRENT approved config and tool version -> skip
-#   ABSENT        nothing there yet (leftover *.partial.* files from a killed job are reported and ignored) -> process
+#   ABSENT        nothing there yet (leftover *.partial.* files or folders from a killed job are reported and ignored) -> process
 #   STALE         output valid, but made with a different config or tool version -> STOP; supervisor decides
 #   INCONSISTENT  marker without output, output without marker, checksum mismatch, invalid FASTQ -> STOP
 # To redo a STALE or INCONSISTENT run after review, MOVE its folder aside (never delete), e.g.
 #   mv processed_reads/great_auk/<RUN> processed_reads/_superseded/<RUN>.<date>
 #
 # Requires fq_helpers.sh. Raw FASTQs are only ever read.
-# Tested locally only, with a stand-in tool (tests/pipeline/run_pipeline_tests.sh). Not tested on Mjolnir.
+# Regression tests: tests/pipeline/run_pipeline_tests.sh (stand-in tools, simulated Slurm). The previous
+# version ran on Mjolnir with a real trimming tool (December 2026); this version fixes the temporary-output name found there.
 
 PP_HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 # shellcheck source=/dev/null
@@ -68,7 +69,7 @@ pp_status() (
   _pp_load_config || exit 2
   _pp_paths "$1" "$2"
   partials=$(find "$DIR" -maxdepth 1 -name '*.partial.*' 2>/dev/null | wc -l | tr -d ' ')
-  [ "$partials" -gt 0 ] && _pp_err "note: $partials leftover temporary file(s) in $DIR from an interrupted job; they are never used"
+  [ "$partials" -gt 0 ] && _pp_err "note: $partials leftover temporary file(s) or folder(s) in $DIR from an interrupted job; they are never used"
   have_done=0; have_final=0
   [ -e "$DIR/.done" ] && have_done=1
   [ -e "$FINAL" ] && have_final=1
@@ -153,15 +154,21 @@ pp_process() (
   echo "raw input verified: $IN ($got)"
 
   mkdir -p "$DIR/reports"
-  tmp=$(mktemp "$DIR/${RUN}_${LIB}.processed.partial.XXXXXX")
-  trap 'rm -f -- "$tmp"' EXIT
-  trap 'rm -f -- "$tmp"; _pp_err "interrupted; removed $tmp"; exit 130' INT TERM HUP
+  # The tool writes into a private temporary folder, to a name that ENDS IN .fastq.gz: tools that
+  # choose compression from the output name (cutadapt, fastp) then write gzip, as they would for the
+  # final name. Folder and file both carry ".partial." so they can never be mistaken for a result.
+  tmpd=$(mktemp -d "$DIR/${RUN}_${LIB}.processed.partial.XXXXXX")
+  tmp="$tmpd/${RUN}_${LIB}.processed.partial.fastq.gz"
+  trap 'rm -rf -- "$tmpd"' EXIT
+  trap 'rm -rf -- "$tmpd"; _pp_err "interrupted; removed $tmpd"; exit 130' INT TERM HUP
 
   echo "tool: $PP_TOOL_VERSION"
   run_tool "$IN" "$tmp" "$DIR/reports" || { _pp_err "run_tool failed for $RUN"; exit 1; }
+  [ -s "$tmp" ] || { _pp_err "run_tool wrote nothing to its output file (\$2)"; exit 1; }
+  _fq_is_gz "$tmp" || { _pp_err "tool output is not gzip-compressed: run_tool must write gzip FASTQ to \$2 (its name ends in .fastq.gz); nothing kept"; exit 1; }
   counts=$(fq_check "$tmp") || { _pp_err "tool output is not a complete, valid FASTQ"; exit 1; }
   [ -e "$FINAL" ] && { _pp_err "output appeared while working, not overwriting: $FINAL"; exit 1; }
-  mv -- "$tmp" "$FINAL"; trap - EXIT
+  mv -- "$tmp" "$FINAL"; rm -rf -- "$tmpd"; trap - EXIT
   out_md5=$(fq_md5 "$FINAL")
   printf '%s  %s\n' "$out_md5" "$(basename -- "$FINAL")" > "$FINAL.md5"
   {

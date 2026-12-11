@@ -102,7 +102,7 @@
       // their commands are shown as non-copyable previews. Remove an ID here (reviewed commit,
       // then rebuild the page) only once that exercise has been verified.
       pendingExerciseIds: [
-        "m4-ex01", "m4-ex03", "m4-ex04", "m4-ex05", "m4-ex06",
+        "m4-ex03", "m4-ex05", "m4-ex06",
         "m4-ex08", "m4-ex09", "m4-ex10", "m4-ex11",
       ],
       // Also needs the supervisor's approval of the student's exact config (Exercise 10); the
