@@ -24,7 +24,8 @@ tool_version() {
 
 # The approved command. Arguments:
 #   $1  raw input FASTQ.gz (read it, never write to it)
-#   $2  output FASTQ.gz to write (a temporary name; pp_lib validates and renames it)
+#   $2  output FASTQ.gz to write (a temporary name ending in .fastq.gz, so tools that choose
+#       compression from the file name write gzip; pp_lib checks it is gzip FASTQ, then renames it)
 #   $3  folder for the tool's own reports (log, JSON/HTML, settings)
 # Must exit non-zero on any failure. Use the settings from your decision record.
 run_tool() {

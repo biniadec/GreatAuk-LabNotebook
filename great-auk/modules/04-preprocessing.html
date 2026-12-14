@@ -134,14 +134,15 @@
         </header>
 
         <div class="callout-warning m4-draft-notice" role="note">
-          <strong>Student preview.</strong> The concepts, the Ancient DNA Lab and Exercises 02 and 07
-          are ready to use. The practical exercises are marked
+          <strong>Student preview.</strong> The concepts, the Ancient DNA Lab, the Preflight and Exercises 01,
+          02, 04 and 07 are ready to use. The other practical exercises are marked
           <span class="m4-tag pending">Awaiting dataset/HPC verification</span>: read them and prepare in
           your Notes, but don't run their commands yet, and they can't be marked complete until they
           have been verified.
           <ul>
-            <li><strong>No command on this page has been run on Mjolnir.</strong> Every command marked
-              <span class="m4-tag template">Mjolnir template</span> must be checked against the tools,
+            <li>Commands marked <span class="m4-tag tested">Tested on Mjolnir</span> have been run there by
+              the course team (the date is given with each). Every other command marked
+              <span class="m4-tag template">Mjolnir template</span> must still be checked against the tools,
               versions, resources and paths actually available there.</li>
             <li>Names written like <code>__PROJECT_ROOT__</code> are <strong>placeholders</strong>. Their
               values aren't known yet: they come from Mjolnir, from your own QC, or from decisions you make
@@ -409,13 +410,12 @@
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex01" data-exercise-id="m4-ex01" data-availability="pending">
+        <section class="exercise" id="m4-ex01" data-exercise-id="m4-ex01">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">01</span><h3>What did Module 03 show for GH4?</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag needs-qc">Needs GH4 QC</span> <span class="m4-meta-text">New concept: findings versus interpretations · about 30–45 min, no computing</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>Preprocessing should respond to evidence, not a generic recipe. Each later decision must point
@@ -462,11 +462,17 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p class="cmd-status"><span class="m4-tag template">Mjolnir template</span> Read-only: it only reads your Module 03 FastQC report and changes nothing. The same <code>unzip</code> commands were run on Mjolnir on FastQC 0.12.1 reports in December 2026. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
                 <p>Login node is fine: read-only and small.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
+  cd __PROJECT_ROOT__                    # your own project folder on Mjolnir
+  Z=analysis/raw_qc/fastqc/SRR32500061_fastqc.zip
+  unzip -p &quot;$Z&quot; &#x27;*/summary.txt&#x27;
+  unzip -p &quot;$Z&quot; &#x27;*/fastqc_data.txt&#x27; | grep -E &#x27;^(Total Sequences|Sequence length)&#x27;
+  unzip -p &quot;$Z&quot; &#x27;*/fastqc_data.txt&#x27; | sed -n &#x27;/^&gt;&gt;Adapter Content/,/^&gt;&gt;END_MODULE/p&#x27;
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__                    # your own project folder on Mjolnir
   Z=analysis/raw_qc/fastqc/SRR32500061_fastqc.zip
   unzip -p "$Z" '*/summary.txt'
@@ -488,7 +494,7 @@
             <p>Which of your Module 03 Exercise 3 predictions does the GH4 evidence support, and which would you now drop?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your GH4 findings and open questions…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex01" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex01">Can be marked complete once verified</label></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex01" data-role="complete-checkbox" /><label for="complete-m4-ex01">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
@@ -672,13 +678,12 @@
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex04" data-exercise-id="m4-ex04" data-availability="pending">
+        <section class="exercise" id="m4-ex04" data-exercise-id="m4-ex04">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">04</span><h3>Choosing tools and settings, and writing them down</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag checkpoint">Research checkpoint</span> <span class="m4-meta-text">New concept: every setting is a trade-off that must be justified · about 45–60 min, no compute</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>Four decisions matter most. None has a universal right answer. Yours must be justified by
@@ -723,13 +728,24 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
-                <p>Step 1: which tools are installed? (Read-only.) Which of them, if any, exist on Mjolnir isn't known yet.</p>
-                <div class="command-block is-preview">module avail adapterremoval fastp cutadapt 2&gt;&amp;1 | grep -v '^$'</div>
-                <p>Step 2: read the help of the one you chose.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <p class="cmd-status"><span class="m4-tag tested">Tested on Mjolnir</span> Run on Mjolnir in December 2026: Step 1 as shown, Step 2 with real module and command names for each of the three tools. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
+                <p>Step 1: which tools are installed? (Read-only.) Mjolnir uses Environment Modules, not Lmod:
+                  list modules with <code>module avail</code> (<code>module spider</code> doesn't exist there).
+                  Module names are lower case, and the command can be named differently from its module.
+                  Several versions of each tool are installed; write down the exact name and version you use.</p>
+                <div class="command-block" data-command="module avail adapterremoval fastp cutadapt 2&gt;&amp;1 | grep -v &#x27;^$&#x27;"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>module avail adapterremoval fastp cutadapt 2&gt;&amp;1 | grep -v '^$'</div>
+                <p>Step 2: read the help of the one you chose. The three tools load on their own; some other
+                  modules need others loaded first (FastQC, Exercise 09). If <code>module load</code> refuses,
+                  <code>module show &lt;name&gt;</code> says what it needs.</p>
+                <div class="command-block" data-command="( set -euo pipefail
+  TOOL_MODULE=__TOOL_MODULE__/__VERSION__   # exactly as `module avail` lists it
+  TOOL=__TOOL__                             # the command name (can differ from the module name)
+  case &quot;$TOOL_MODULE $TOOL&quot; in *__*) echo &quot;STOP: fill in the placeholders first (the __NAMES__ above)&quot; &gt;&amp;2; exit 1;; esac
+  module load &quot;$TOOL_MODULE&quot;
+  &quot;$TOOL&quot; --help 2&gt;&amp;1 | less
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   TOOL_MODULE=__TOOL_MODULE__/__VERSION__   # exactly as `module avail` lists it
   TOOL=__TOOL__                             # the command name (can differ from the module name)
   case "$TOOL_MODULE $TOOL" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
@@ -751,7 +767,7 @@
             <p>Could your decision record answer "why this minimum length?" without you in the room?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your tool, its defaults, and the decisions you're least sure of…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex04" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex04">Can be marked complete once verified</label></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex04" data-role="complete-checkbox" /><label for="complete-m4-ex04">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
@@ -1060,7 +1076,8 @@
               <summary>Preview command template (not runnable yet)</summary>
               <div class="reveal-body">
                 <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
-                <p>Step 1: copy the two templates (an existing file is never overwritten). Then edit both files.</p>
+                <p>Step 1: copy the two templates (an existing file is never overwritten; your copies are made
+                  writable, as the course files themselves are read-only). Then edit both files.</p>
                 <div class="command-block is-preview">( set -euo pipefail
   cd __PROJECT_ROOT__
   COURSE_FILES=__COURSE_FILES__          # the Module 04 course resources on Mjolnir
@@ -1068,7 +1085,7 @@
   mkdir -p jobs metadata
   for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
     if [ -e "$f" ]; then echo "kept your existing $f (not overwritten)"
-    else cp "$COURSE_FILES/templates/$(basename "$f")" "$f" &amp;&amp; echo "copied $f: now edit it"; fi
+    else cp "$COURSE_FILES/templates/$(basename "$f")" "$f" &amp;&amp; chmod u+w "$f" &amp;&amp; echo "copied $f: now edit it"; fi
   done
 )</div>
                 <p>Step 2: check for leftover placeholders, then submit. It refuses to submit while any remain.</p>
@@ -1127,7 +1144,8 @@
             <p>Some FastQC flags change for <strong>expected</strong> reasons. A varying sequence length now
               raises a warning, and that isn't a problem.</p>
             <p>Raw and processed must stay <strong>distinguishable</strong>: the processed file name contains
-              <code>.processed</code>, so its FastQC sample name differs.</p>
+              <code>.processed</code>, so its FastQC sample name differs. The MultiQC report should list
+              <strong>two</strong> FastQC samples: the raw file from Module 03 and the processed one.</p>
           </div>
           <div class="exercise-block m4-deep-dive">
             <details class="reveal">
@@ -1145,7 +1163,7 @@
             <ol>
               <li>Run FastQC on the processed GH4 file into <code>analysis/processed_qc/fastqc/</code>.</li>
               <li>Run MultiQC over the raw GH4 FastQC zip and the processed one into <code>analysis/processed_qc/multiqc/</code>.</li>
-              <li>Confirm both appear as separate samples. For each changed module, write: intended, expected, or surprise.</li>
+              <li>Confirm the report lists exactly two samples, raw and processed. For each changed module, write: intended, expected, or surprise.</li>
             </ol>
           </div>
           <div class="exercise-block">
@@ -1153,21 +1171,29 @@
               <summary>Preview command template (not runnable yet)</summary>
               <div class="reveal-body">
                 <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
-                <p>Inside an interactive session (<a href="../../module-00/index.html">Module 00</a>).</p>
+                <p>Inside an interactive session (<a href="../../module-00/index.html">Module 00</a>). FastQC
+                  needs Perl and Java, so the block loads <code>perl</code>, <code>openjdk</code>,
+                  <code>fastqc</code> and <code>multiqc</code> in that order. Perl may warn
+                  <code>Setting locale failed</code> (for example about <code>LANG=en_DK.UTF-8</code>):
+                  that warning is harmless and doesn't stop the block.</p>
                 <div class="command-block is-preview">( set -euo pipefail
   cd __PROJECT_ROOT__
-  FASTQC_MODULE=fastqc/__VERSION__       # from: module avail fastqc
-  MULTIQC_MODULE=multiqc/__VERSION__     # from: module avail multiqc
   CPUS=__CPUS__                          # the CPUs of your interactive session
-  case "$FASTQC_MODULE $MULTIQC_MODULE" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
   case $CPUS in ''|*[!0-9]*) echo "STOP: set CPUS to a whole number first" &gt;&amp;2; exit 1;; esac
   IN=processed_reads/great_auk/SRR32500061/SRR32500061_GH4.processed.fastq.gz
   [ -e processed_reads/great_auk/SRR32500061/.done ] || { echo "STOP: GH4 has not finished processing (Exercise 08)" &gt;&amp;2; exit 1; }
-  [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ]     || { echo "STOP: processed FastQC report exists already; move it aside first" &gt;&amp;2; exit 1; }
-  module load "$FASTQC_MODULE" "$MULTIQC_MODULE"
+  [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ] \
+    || { echo "STOP: processed FastQC report exists already; move it aside first" &gt;&amp;2; exit 1; }
+  [ -f analysis/raw_qc/fastqc/SRR32500061_fastqc.zip ] \
+    || { echo "STOP: the raw GH4 FastQC report from Module 03 is missing (analysis/raw_qc/fastqc/)" &gt;&amp;2; exit 1; }
+  module load perl/5.38.0                # FastQC needs Perl and Java loaded first, in this order
+  module load openjdk/17.0.8
+  module load fastqc/0.12.1
+  module load multiqc/1.33
   mkdir -p analysis/processed_qc/fastqc analysis/processed_qc/multiqc
   fastqc -t "$CPUS" -o analysis/processed_qc/fastqc "$IN"
-  multiqc -o analysis/processed_qc/multiqc     analysis/raw_qc/fastqc/SRR32500061_fastqc.zip analysis/processed_qc/fastqc
+  multiqc -o analysis/processed_qc/multiqc \
+    analysis/raw_qc/fastqc/SRR32500061_fastqc.zip analysis/processed_qc/fastqc
 )</div>
               </div>
             </details>
@@ -1286,7 +1312,7 @@
   COURSE_FILES=__COURSE_FILES__
   [ -d "$COURSE_FILES/templates" ] || { echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1; }
   if [ -e jobs/preprocess_array.sbatch ]; then echo "kept your existing jobs/preprocess_array.sbatch"
-  else cp "$COURSE_FILES/templates/preprocess_array.sbatch" jobs/ &amp;&amp; echo "copied jobs/preprocess_array.sbatch: now edit it"; fi
+  else cp "$COURSE_FILES/templates/preprocess_array.sbatch" jobs/ &amp;&amp; chmod u+w jobs/preprocess_array.sbatch &amp;&amp; echo "copied jobs/preprocess_array.sbatch: now edit it"; fi
 )</div>
                 <p>Step 2: check and submit. It refuses while placeholders remain, and unless your supervisor's approval record names your exact config.</p>
                 <div class="command-block is-preview">( set -euo pipefail
@@ -1371,7 +1397,7 @@
     </main>
   </div>
 
-  <script src="../../js/modules-data.js?v=holobase-7"></script>
+  <script src="../../js/modules-data.js?v=holobase-8"></script>
   <script src="../../js/projects-data.js?v=holobase-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-client.js?v=holobase-1"></script>

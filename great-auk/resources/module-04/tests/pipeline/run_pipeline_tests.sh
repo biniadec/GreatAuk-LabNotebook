@@ -7,6 +7,8 @@ HERE=$(cd "$(dirname "$0")" && pwd -P)
 KIT=$(cd "$HERE/../.." && pwd -P)
 W=$(mktemp -d "${TMPDIR:-/tmp}/pptests.XXXXXX")
 trap '[ -n "${KEEP:-}" ] || { chmod -R u+w "$W" 2>/dev/null; rm -rf "$W"; }' EXIT; echo "workdir: $W"
+# On Mjolnir the course files are installed read-only, so test against a read-only copy of this kit.
+cp -R "$KIT" "$W/kit" && chmod -R a-w "$W/kit" && KIT=$W/kit || { echo "cannot make a read-only copy of the kit"; exit 1; }
 PASS=0; FAIL=0
 ok()  { if "${@:2}"; then PASS=$((PASS + 1)); printf 'PASS  %s\n' "$1"; else FAIL=$((FAIL + 1)); printf 'FAIL  %s\n' "$1"; fi; }
 has() { grep -q -- "$2" "$1"; }
@@ -36,7 +38,8 @@ DECISION_RECORD="metadata/preprocessing_decisions.md"
 TOOL_MODULES=( "standin/1.0" )
 tool_version() { echo "standin-trimmer 1.0"; }
 run_tool() {
-  gzip -dc "$1" | awk 'NR % 2 == 0 { $0 = substr($0, 1, length($0) - 10) } 1' | gzip -c > "$2" || return 1
+  # like cutadapt and fastp: gzip only when the output NAME ends in .gz, plain text otherwise
+  gzip -dc "$1" | awk 'NR % 2 == 0 { $0 = substr($0, 1, length($0) - 10) } 1' | { case "$2" in *.gz) gzip -c ;; *) cat ;; esac; } > "$2" || return 1
   echo "stand-in report for $1" > "$3/report.txt"
 }
 EOF
@@ -67,6 +70,9 @@ export PP_TEST_AS_UID=424242
 
 # ---- 1. unedited template config is refused ------------------------------------------
 cp "$KIT/templates/preprocessing_config.sh" metadata/preprocessing_config.sh
+ok "copy from read-only course files: plain cp gives a read-only copy (why Exercise 08 Step 1 adds chmod u+w)" [ ! -w metadata/preprocessing_config.sh ]
+chmod u+w metadata/preprocessing_config.sh                                   # as Exercise 08 Step 1 does
+ok "copy from read-only course files: after chmod u+w the student's copy is writable" [ -w metadata/preprocessing_config.sh ]
 st=$(run_gh4 101)
 ok "unedited config: job stops (non-zero)" [ "$st" != 0 ]
 ok "unedited config: says placeholders remain" has "$W/out.101" "placeholders"
@@ -92,6 +98,7 @@ ok "GH4: output, checksum, provenance, report and marker exist" [ -s "$F" -a -s 
 ok "GH4: output is valid and has 100 reads" bash -c "source '$KIT/fq_helpers.sh'; fq_check '$F' | grep -q '^100 complete'"
 ok "GH4: reads were trimmed by the tool (20 bases)" [ "$(gzip -dc "$F" | awk 'NR==2{print length($0)}')" = 20 ]
 ok "GH4: status is DONE" [ "$(status SRR32500061 GH4)" = DONE ]
+ok "GH4: a tool that picks compression from the output name wrote real gzip (gzip -t)" gzip -t "$F"
 ok "GH4: provenance names run, library and config" bash -c "grep -q $'^run_accession\tSRR32500061' $D/SRR32500061/provenance.tsv && grep -q $'^library_name\tGH4' $D/SRR32500061/provenance.tsv && grep -q '^config_sha256' $D/SRR32500061/provenance.tsv"
 ok "GH4: no temporary files left" [ -z "$(find $D -name '*.partial.*')" ]
 
@@ -103,6 +110,15 @@ m1=$(md5of "$F"); st=$(run_gh4 103)
 ok "GH4 re-run: succeeds and says SKIP" [ "$st" = 0 ]
 ok "GH4 re-run: SKIP message" has "$W/out.103" "SKIP: SRR32500061 (GH4) is already DONE"
 ok "GH4 re-run: output untouched" [ "$(md5of "$F")" = "$m1" ]
+
+# ---- 3b. a plain-text file named .gz, with matching checksum and provenance, is never DONE ----------
+FD=$D/FAKERUN; cp -R $D/SRR32500061 "$FD"; chmod -R u+w "$FD"
+for f in "$FD"/SRR32500061_GH4*; do mv "$f" "${f/SRR32500061_GH4/FAKERUN_FAKE}"; done
+FF=$FD/FAKERUN_FAKE.processed.fastq.gz; gzip -dc "$FF" > "$W/plain" && cat "$W/plain" > "$FF"
+fm=$(md5of "$FF"); printf '%s  %s\n' "$fm" "$(basename "$FF")" > "$FF.md5"
+awk -F'\t' -v OFS='\t' -v m="$fm" '$1 == "output_md5" { $2 = m } $1 == "run_accession" { $2 = "FAKERUN" } $1 == "library_name" { $2 = "FAKE" } 1' $FD/provenance.tsv > "$W/prov" && cat "$W/prov" > $FD/provenance.tsv
+ok "plain text named .gz (checksums consistent): status INCONSISTENT, not DONE" bash -c "[[ '$(status FAKERUN FAKE)' == INCONSISTENT:*valid\ FASTQ* ]]"
+rm -rf "$FD"
 
 # ---- 4. array over all runs: GH4 skipped, others processed ------------------------------
 s1=$(run_task 200 1); s2=$(run_task 200 2); s3=$(run_task 200 3)
@@ -180,6 +196,12 @@ cp "$W/config.bak" metadata/preprocessing_config.sh
 printf 'run_tool() { return 7; }\n' >> metadata/preprocessing_config.sh; approve
 st=$(run_task 701 3)
 ok "tool crash: task stops, reports run_tool failure" [ "$st" != 0 ] && has "$W/out.701.3" "run_tool failed"
+cp "$W/config.bak" metadata/preprocessing_config.sh
+printf 'run_tool() { gzip -dc "$1" > "$2"; }\n' >> metadata/preprocessing_config.sh; approve   # ignores the .gz name
+st=$(run_task 702 3)
+ok "plain-text tool output: task stops" [ "$st" != 0 ]
+ok "plain-text tool output: rejected as not gzip-compressed" has "$W/out.702.3" "not gzip-compressed"
+ok "plain-text tool output: nothing kept, no temp files" [ ! -e $D/TESTRUN0003/TESTRUN0003_LIB_C.processed.fastq.gz -a ! -e $D/TESTRUN0003/.done -a -z "$(find $D/TESTRUN0003 -name '*.partial.*')" ]
 cp "$W/config.bak" metadata/preprocessing_config.sh
 
 # ---- 13. interrupted processing leaves no partial output --------------------------------------
