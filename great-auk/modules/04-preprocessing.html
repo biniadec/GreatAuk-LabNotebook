@@ -1263,7 +1263,7 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
                 <ul>
                   <li><strong>Why not trust the <code>.done</code> marker alone?</strong> A marker says a job once finished, not that the file is still intact, nor that it was made with today's approved settings. Checking the checksum, the FASTQ structure and the provenance catches files that were damaged, edited, copied from another run or made with old settings.</li>
                   <li><strong>Why a temporary file?</strong> If the job dies mid-write, a half-written file with the final name would look like a result. Leftover temporary files are reported and never used.</li>
-                  <li><strong>Resources are guesses until measured.</strong> Check <code>seff</code> afterwards and adjust next time.</li>
+                  <li><strong>Resources are guesses until measured.</strong> Check what the job actually used afterwards (its logs, and <code>seff</code> where the cluster provides it) and adjust next time.</li>
                 </ul>
               </div>
             </details>
@@ -1273,7 +1273,7 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
             <ol>
               <li>Copy <code>templates/preprocessing_config.sh</code> to <code>metadata/preprocessing_config.sh</code> and fill it in from your decision record. The approval is never written in this file: your supervisor records it separately after Exercise 10.</li>
               <li>Copy <code>templates/preprocess_GH4.sbatch</code> to <code>jobs/</code> (the course-files path is filled in for you), fill in partition, QoS and resources, then submit from your project root.</li>
-              <li>Read both logs. Which status did the job report, and what did it do? Record <code>seff</code>.</li>
+              <li>Read both logs. Which status did the job report, and what did it do? Record the job ID (and the <code>seff</code> summary, if the block shows one).</li>
             </ol>
           </div>
           <div class="exercise-block">
@@ -1346,7 +1346,11 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
   less &quot;jobs/preprocess_GH4-$JOBID.out&quot; &quot;jobs/preprocess_GH4-$JOBID.err&quot; || true
   cat processed_reads/great_auk/SRR32500061/provenance.tsv \
     || echo &quot;No provenance.tsv: the job did not finish. Read both logs above.&quot; &gt;&amp;2
-  seff &quot;$JOBID&quot;                          # useful whether the job succeeded or failed
+  if command -v seff &gt;/dev/null 2&gt;&amp;1; then
+    seff &quot;$JOBID&quot;                        # useful whether the job succeeded or failed
+  else
+    echo &quot;Note: seff is not available on Mjolnir; use the job logs and recorded job ID for this exercise.&quot;
+  fi
 )"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__
   JOBID=__JOBID__                        # the number sbatch printed
@@ -1355,7 +1359,11 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
   less "jobs/preprocess_GH4-$JOBID.out" "jobs/preprocess_GH4-$JOBID.err" || true
   cat processed_reads/great_auk/SRR32500061/provenance.tsv \
     || echo "No provenance.tsv: the job did not finish. Read both logs above." &gt;&amp;2
-  seff "$JOBID"                          # useful whether the job succeeded or failed
+  if command -v seff &gt;/dev/null 2&gt;&amp;1; then
+    seff "$JOBID"                        # useful whether the job succeeded or failed
+  else
+    echo "Note: seff is not available on Mjolnir; use the job logs and recorded job ID for this exercise."
+  fi
 )</div>
               </div>
             </details>
@@ -1372,7 +1380,7 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
             <span class="block-label">Reflection</span>
             <p>If someone re-ran this in a year, what in <code>provenance.tsv</code> would help them reproduce, or explain, a different result?</p>
           </div>
-          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Job ID, reported status, seff, anything the logs said…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Job ID, reported status, anything the logs said…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
           <div class="completion-row"><input type="checkbox" id="complete-m4-ex08" data-role="complete-checkbox" /><label for="complete-m4-ex08">Mark this exercise complete</label></div>
         </section>
 
@@ -1503,7 +1511,7 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
               <li>Pilot and full-GH4 results: retention and discard reasons, length histogram with its limits, raw-vs-processed QC (Exercises 06, 08, 09).</li>
               <li>How terminal damage is protected (Exercise 07).</li>
               <li>Any library that may need different handling, from the 13-library MultiQC, with your proposal.</li>
-              <li>Scaling plan: the provided array job, one folder per run, resources from GH4's <code>seff</code>.
+              <li>Scaling plan: the provided array job, one folder per run, resources from GH4's job (its logs, and <code>seff</code> where available).
                 <ul>
                   <li><strong>If approved as is:</strong> leave <code>metadata/preprocessing_config.sh</code> exactly as it is; GH4 stays DONE and is skipped.</li>
                   <li><strong>If approved with changes:</strong> the config changes, so GH4 reports STALE. Agree with your supervisor to move GH4's folder aside and reprocess it with the approved settings.</li>
