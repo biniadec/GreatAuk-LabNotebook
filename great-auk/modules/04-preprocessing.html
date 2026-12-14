@@ -809,7 +809,8 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
                 <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
   CANDIDATE=__CANDIDATE__                # the best-supported prefix from the counts above
-  case $CANDIDATE in &#x27;&#x27;|*[!ACGT]*) echo &quot;STOP: set CANDIDATE to a prefix of A, C, G and T first&quot; &gt;&amp;2; exit 1;; esac
+  printf &#x27;%s\n&#x27; &quot;$CANDIDATE&quot; | grep -Eq &#x27;^[ACGT]+$&#x27; \
+    || { echo &quot;STOP: set CANDIDATE to a prefix of A, C, G and T first&quot; &gt;&amp;2; exit 1; }
   SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
   POS=analysis/preprocessing/pilot/GH4_adapter_start_positions.txt
   [ -f &quot;$SUB&quot; ] || { echo &quot;STOP: $SUB not found; run the block above first&quot; &gt;&amp;2; exit 1; }
@@ -822,7 +823,8 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
 )"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__
   CANDIDATE=__CANDIDATE__                # the best-supported prefix from the counts above
-  case $CANDIDATE in ''|*[!ACGT]*) echo "STOP: set CANDIDATE to a prefix of A, C, G and T first" &gt;&amp;2; exit 1;; esac
+  printf '%s\n' "$CANDIDATE" | grep -Eq '^[ACGT]+$' \
+    || { echo "STOP: set CANDIDATE to a prefix of A, C, G and T first" &gt;&amp;2; exit 1; }
   SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
   POS=analysis/preprocessing/pilot/GH4_adapter_start_positions.txt
   [ -f "$SUB" ] || { echo "STOP: $SUB not found; run the block above first" &gt;&amp;2; exit 1; }
@@ -1339,7 +1341,8 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
                 <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
   JOBID=__JOBID__                        # the number sbatch printed
-  case $JOBID in &#x27;&#x27;|*[!0-9]*) echo &quot;STOP: set JOBID to the job number first&quot; &gt;&amp;2; exit 1;; esac
+  printf &#x27;%s\n&#x27; &quot;$JOBID&quot; | grep -Eq &#x27;^[0-9]+$&#x27; \
+    || { echo &quot;STOP: set JOBID to the job number first&quot; &gt;&amp;2; exit 1; }
   less &quot;jobs/preprocess_GH4-$JOBID.out&quot; &quot;jobs/preprocess_GH4-$JOBID.err&quot; || true
   cat processed_reads/great_auk/SRR32500061/provenance.tsv \
     || echo &quot;No provenance.tsv: the job did not finish. Read both logs above.&quot; &gt;&amp;2
@@ -1347,7 +1350,8 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
 )"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__
   JOBID=__JOBID__                        # the number sbatch printed
-  case $JOBID in ''|*[!0-9]*) echo "STOP: set JOBID to the job number first" &gt;&amp;2; exit 1;; esac
+  printf '%s\n' "$JOBID" | grep -Eq '^[0-9]+$' \
+    || { echo "STOP: set JOBID to the job number first" &gt;&amp;2; exit 1; }
   less "jobs/preprocess_GH4-$JOBID.out" "jobs/preprocess_GH4-$JOBID.err" || true
   cat processed_reads/great_auk/SRR32500061/provenance.tsv \
     || echo "No provenance.tsv: the job did not finish. Read both logs above." &gt;&amp;2
@@ -1422,7 +1426,8 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
                 <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
   CPUS=__CPUS__                          # the CPUs of your interactive session
-  case $CPUS in &#x27;&#x27;|*[!0-9]*) echo &quot;STOP: set CPUS to a whole number first&quot; &gt;&amp;2; exit 1;; esac
+  printf &#x27;%s\n&#x27; &quot;$CPUS&quot; | grep -Eq &#x27;^[0-9]+$&#x27; \
+    || { echo &quot;STOP: set CPUS to a whole number first&quot; &gt;&amp;2; exit 1; }
   IN=processed_reads/great_auk/SRR32500061/SRR32500061_GH4.processed.fastq.gz
   [ -e processed_reads/great_auk/SRR32500061/.done ] || { echo &quot;STOP: GH4 has not finished processing (Exercise 08)&quot; &gt;&amp;2; exit 1; }
   [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ] \
@@ -1440,7 +1445,8 @@ e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/prep
 )"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__
   CPUS=__CPUS__                          # the CPUs of your interactive session
-  case $CPUS in ''|*[!0-9]*) echo "STOP: set CPUS to a whole number first" &gt;&amp;2; exit 1;; esac
+  printf '%s\n' "$CPUS" | grep -Eq '^[0-9]+$' \
+    || { echo "STOP: set CPUS to a whole number first" &gt;&amp;2; exit 1; }
   IN=processed_reads/great_auk/SRR32500061/SRR32500061_GH4.processed.fastq.gz
   [ -e processed_reads/great_auk/SRR32500061/.done ] || { echo "STOP: GH4 has not finished processing (Exercise 08)" &gt;&amp;2; exit 1; }
   [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ] \
