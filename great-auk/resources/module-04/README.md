@@ -74,21 +74,41 @@ manifest then show that. The site also keeps Exercise 11 locked (it is listed in
 ## Layout expected on Mjolnir
 
 Keep the folder structure as it is (`fq_helpers.sh` next to `lib/`), because `pp_lib.sh` finds the
-helpers relative to itself. The batch templates point to this folder through `__COURSE_FILES__`.
+helpers relative to itself. The batch templates point to this folder through `__COURSE_FILES__`, which the course commands fill in
+(with the installed folder's absolute path) when they copy a template into the student's project.
 
-## Installing on Mjolnir (shared course folder)
+## Installing on Mjolnir
 
-Students need one shared folder holding these files. **That folder does not exist yet**: it must be
-created by the people who run Mjolnir for the course (for example under the course project's
-`/projects/<project>/apps/` area). It must be:
+### Interim: one copy per student (current)
+
+Until a shared course folder exists, each student installs these files once into their own project
+with the Module 04 **Setup** step, at `course_resources/module-04/`. The Setup command:
+
+- downloads only `fq_helpers.sh`, `lib/pp_lib.sh` and the three templates (about 25 kB; not the
+  tests or this README), from `raw.githubusercontent.com` at a **pinned commit**, never from a branch;
+- downloads into `course_resources/module-04.partial/` and checks every file against the SHA-256
+  values published in the command and in `SHA256SUMS-<commit>.txt` next to this README;
+- only then renames the folder to `course_resources/module-04/`, adds `COURSE_COMMIT` (the pinned
+  commit) and `SHA256SUMS`, and makes everything read-only;
+- does nothing if the same release is already installed, and stops without changing anything if a
+  different installation is there.
+
+Every exercise command that uses the files first checks `COURSE_COMMIT`, the `SHA256SUMS` file and
+every checksum, and stops if anything is missing or changed.
+
+### Later: one shared folder
+
+A shared folder would replace the per-student copies. It must be:
 
 - readable by every student account on the course (read and execute on every directory);
 - writable only by the course team, and set read-only after installing (`chmod -R a-w`);
-- a copy of this folder at the commit the site points to, with the layout unchanged.
+- the same files as the Setup installs, including `COURSE_COMMIT` and `SHA256SUMS`, with the layout
+  unchanged.
 
-Until it exists, the course page shows `__COURSE_FILES__` and the exercises that use it stay locked.
-When it exists, the course team sets that path in one place in the page source, re-runs both test
-scripts from the installed folder, and unlocks the exercises.
+To switch, the course team sets that absolute path in the one place in the page source where the
+course-files location is defined, removes the Setup step, re-runs both test scripts from the shared
+folder, and rebuilds the page. The exercises themselves don't change.
 
 Students never edit the installed files. The course commands copy the templates into the student's
-own project and make those copies writable (`chmod u+w`).
+own project, fill in the course-files path in the batch scripts, and make those copies writable
+(`chmod u+w`).

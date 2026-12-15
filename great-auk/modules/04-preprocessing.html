@@ -134,8 +134,8 @@
         </header>
 
         <div class="callout-warning m4-draft-notice" role="note">
-          <strong>Student preview.</strong> The concepts, the Ancient DNA Lab, the Preflight and Exercises 01,
-          02, 04 and 07 are ready to use. The other practical exercises are marked
+          <strong>Student preview.</strong> The concepts, the Ancient DNA Lab, the Preflight, the Setup and
+          Exercises 01–09 are ready to use. Exercises 10 and 11 are marked
           <span class="m4-tag pending">Awaiting dataset/HPC verification</span>: read them and prepare in
           your Notes, but don't run their commands yet, and they can't be marked complete until they
           have been verified.
@@ -200,7 +200,7 @@
           <h2>Provided course resources: use them, don't rebuild them</h2>
           <p>You <strong>use</strong> these files and learn to <strong>read their messages</strong>.
             Writing or changing them is not part of the course.
-            <span class="m4-tag tested">Tested locally</span> <span class="m4-tag template">Not yet tested on Mjolnir</span></p>
+            <span class="m4-tag tested">Tested on Mjolnir</span></p>
           <div class="comparison-table-wrap">
             <table class="comparison-table m4-table m4-table--resources" role="table">
               <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">File</th><th scope="col" role="columnheader">What it does</th><th scope="col" role="columnheader">You need to know</th></tr></thead>
@@ -208,7 +208,7 @@
                 <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/fq_helpers.sh"><code>fq_helpers.sh</code></a></th><td role="cell" data-label="What it does"><code>fq_check FILE</code>, <code>fq_first_n IN N OUT</code>, <code>fq_every_kth IN K OUT</code>, <code>fq_md5 FILE</code></td><td role="cell" data-label="You need to know">How to call them, and that "OK" means validated, while any other message means stop and read it</td></tr>
                 <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/lib/pp_lib.sh"><code>lib/<wbr>pp_lib.sh</code></a></th><td role="cell" data-label="What it does">Processes one run safely and reports each run's status: DONE / ABSENT / STALE / INCONSISTENT</td><td role="cell" data-label="You need to know">What the four statuses mean (Exercise 08)</td></tr>
                 <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/templates/preprocessing_config.sh"><code>templates/<wbr>preprocessing_config.sh</code></a></th><td role="cell" data-label="What it does">The <strong>one</strong> file you fill in: tool module, version line and the tool command, from your decision record</td><td role="cell" data-label="You need to know">How it mirrors your decision record</td></tr>
-                <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/templates/preprocess_GH4.sbatch"><code>templates/<wbr>preprocess_GH4.sbatch</code></a>, <a href="../resources/module-04/templates/preprocess_array.sbatch"><code>templates/<wbr>preprocess_array.sbatch</code></a></th><td role="cell" data-label="What it does">Batch scripts that only call <code>pp_lib.sh</code></td><td role="cell" data-label="You need to know">Which placeholders to fill (partition, QoS, resources, course-files path)</td></tr>
+                <tr role="row"><th scope="row" role="rowheader"><a href="../resources/module-04/templates/preprocess_GH4.sbatch"><code>templates/<wbr>preprocess_GH4.sbatch</code></a>, <a href="../resources/module-04/templates/preprocess_array.sbatch"><code>templates/<wbr>preprocess_array.sbatch</code></a></th><td role="cell" data-label="What it does">Batch scripts that only call <code>pp_lib.sh</code></td><td role="cell" data-label="You need to know">Which placeholders to fill (partition, QoS, resources; the course-files path is filled in when you copy them)</td></tr>
               </tbody>
             </table>
           </div>
@@ -219,8 +219,9 @@
             validation and removed on failure or interruption; nothing is ever overwritten.</p>
           <p>The regression tests and a short README are in
             <a href="../resources/module-04/README.md"><code>resources/module-04/</code></a>.
-            In the commands below, <code>__COURSE_FILES__</code> means the folder where these files are
-            kept on Mjolnir (not yet decided).</p>
+            You install them once into your project in the <a href="#m4-setup-resources">Setup</a> step
+            (<code>course_resources/module-04/</code>); the commands below find them there and stop if
+            they are missing or have been changed.</p>
         </div>
 
         <div class="card m4-guide-card">
@@ -243,8 +244,9 @@
               </tbody>
             </table>
           </div>
-          <p><strong>Start with the Preflight.</strong> It verifies that the GH4 file entering preprocessing is
-            the public archived file, before anything else touches it.</p>
+          <p><strong>Start with the Preflight, then the Setup.</strong> The Preflight verifies that the GH4 file
+            entering preprocessing is the public archived file, before anything else touches it. The Setup
+            installs the course resources that the later exercises use.</p>
           <p><strong>Two sessions.</strong> Session A (Exercises 01–06, evidence and decisions) ends with a
             provisional decision record backed by a pilot. Session B (Exercises 07–11, reproducible
             processing) ends with a signed-off workflow, 13 processed libraries and a handover. The
@@ -407,6 +409,147 @@
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="The ENA values you recorded, your average read length, and the last two lines of the command's output…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
           <div class="completion-row"><input type="checkbox" id="complete-m4-preflight-ena" data-role="complete-checkbox" /><label for="complete-m4-preflight-ena">Mark this exercise complete</label></div>
+        </section>
+        <!-- ============================================================ -->
+        <section class="exercise m4-preflight m4-setup" id="m4-setup-resources" data-exercise-id="m4-setup-resources">
+          <div class="exercise-header">
+            <div class="exercise-title"><span class="exercise-number" aria-hidden="true">S</span><h3>Setup: install the Module 04 course resources</h3></div>
+            <span class="exercise-complete-badge">✓ Complete</span>
+          </div>
+          <p class="m4-meta"><span class="m4-tag template">Mjolnir template</span> <span class="m4-meta-text">One-time setup · about 2 min · needed from Exercise 03 on</span></p>
+          <div class="exercise-block">
+            <span class="block-label">Concept</span>
+            <p>Several exercises use the small provided scripts and templates described in
+              <a href="#m4-resources">Provided course resources</a>. This step installs them once into your own
+              project, in <code>course_resources/module-04/</code>.</p>
+            <ul>
+              <li>They are a few small text files (about 25&nbsp;kB): course helper scripts and templates, not
+                sequencing data.</li>
+              <li>They are <strong>provided infrastructure</strong>: installed read-only, and you don't edit them.
+                Where an exercise needs a file you fill in, it copies it into your project first.</li>
+              <li>You always get the exact version the course team validated on Mjolnir. Every file is checked
+                against a published checksum before it is installed.</li>
+              <li>Later the course may use one centrally shared copy instead. That won't change your scientific
+                workflow or your outputs.</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Task</span>
+            <ol>
+              <li>From your project folder, run the command below. It downloads the files into a temporary
+                <code>.partial</code> folder, checks each one, and only then installs them.</li>
+              <li>Check that it ends with <code>Installed and verified</code> (or, if you ran it before,
+                <code>already installed and verified</code>), and note the release number it prints.</li>
+            </ol>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label hint">Hint</span>
+            <p>Running it again is safe: an existing, verified installation is left as it is. If it says the
+              folder exists but is not this release, don't delete anything: tell your supervisor.</p>
+          </div>
+          <div class="exercise-block">
+            <details class="reveal">
+              <summary>Show command template</summary>
+              <div class="reveal-body">
+                <p class="cmd-status"><span class="m4-tag template">Mjolnir template</span> <span class="m4-tag tested">Tested locally</span> Tested locally with simulated downloads; the files it installs are the ones validated on Mjolnir. Replace <code>__PROJECT_ROOT__</code> first; until you do, the block stops before doing anything.</p>
+                <p>Login node is fine: it downloads about 25&nbsp;kB.</p>
+                <div class="command-block" data-command="( set -euo pipefail
+  cd __PROJECT_ROOT__                        # your own project folder on Mjolnir
+  COMMIT=f8148476474b866eea87275ccf6235a34ae8928d   # the HoloBase release
+  URL=https://raw.githubusercontent.com/biniadec/GreatAuk-LabNotebook/$COMMIT/great-auk/resources/module-04
+  DEST=course_resources/module-04
+  TMP=$DEST.partial
+  SUMS=&#x27;d94d1e4d71e5d3a6ec45b347197388875676dc3843e3877ba8a5e49db5c8223d  fq_helpers.sh
+908c3531bcd196195f13c876a2ff0d83d0243b00745fdd4b83e2bc770ead8144  lib/pp_lib.sh
+3f4b66a647e902c1121a7e5f8ed728213564c7793f8a2d4aab84447fbcb1e31a  templates/preprocessing_config.sh
+e4ace4f8bd64abbf1c792ce406bfe65aab4110eea7aacd53d63cad2d170a4c9c  templates/preprocess_GH4.sbatch
+e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/preprocess_array.sbatch&#x27;
+  same() {                                   # this release, exactly these files, every checksum
+    [ &quot;$(cat &quot;$1/COURSE_COMMIT&quot; 2&gt;/dev/null)&quot; = &quot;$COMMIT&quot; ] || return 1
+    [ &quot;$(cat &quot;$1/SHA256SUMS&quot; 2&gt;/dev/null)&quot; = &quot;$SUMS&quot; ] || return 1
+    [ &quot;$(cd &quot;$1&quot; &amp;&amp; find . ! -type d | sort)&quot; = \
+      &quot;$(printf &#x27;%s\n&#x27; &quot;$SUMS&quot; | awk &#x27;{print &quot;./&quot; $2} END {print &quot;./COURSE_COMMIT&quot;; print &quot;./SHA256SUMS&quot;}&#x27; | sort)&quot; ] || return 1
+    ( cd &quot;$1&quot; &amp;&amp; printf &#x27;%s\n&#x27; &quot;$SUMS&quot; | sha256sum -c --quiet - )
+  }
+  if [ -e &quot;$DEST&quot; ] || [ -L &quot;$DEST&quot; ]; then
+    if same &quot;$DEST&quot;; then echo &quot;Module 04 course resources already installed and verified.&quot;; exit 0; fi
+    echo &quot;STOP: $DEST exists but is not this release. Nothing was changed: leave it and contact your supervisor&quot; &gt;&amp;2; exit 1
+  fi
+  if [ -e &quot;$TMP&quot; ]; then                     # left by an interrupted install: never used, start again
+    echo &quot;Removing an unfinished earlier attempt ($TMP).&quot;
+    chmod -R u+w &quot;$TMP&quot;; rm -rf -- &quot;$TMP&quot;
+  fi
+  mkdir -p &quot;$TMP/lib&quot; &quot;$TMP/templates&quot;
+  printf &#x27;%s\n&#x27; &quot;$SUMS&quot; | while read -r sum f; do
+    wget -q -O &quot;$TMP/$f&quot; &quot;$URL/$f&quot; || { echo &quot;STOP: download failed ($f): run this block again&quot; &gt;&amp;2; exit 1; }
+  done
+  ( cd &quot;$TMP&quot; &amp;&amp; printf &#x27;%s\n&#x27; &quot;$SUMS&quot; | sha256sum -c - ) \
+    || { echo &quot;STOP: a file doesn&#x27;t match its checksum; nothing installed. Run this block again; if it happens again, tell your supervisor&quot; &gt;&amp;2; exit 1; }
+  printf &#x27;%s\n&#x27; &quot;$COMMIT&quot; &gt; &quot;$TMP/COURSE_COMMIT&quot;
+  printf &#x27;%s\n&#x27; &quot;$SUMS&quot; &gt; &quot;$TMP/SHA256SUMS&quot;
+  find &quot;$TMP&quot; -type f -exec chmod a-w {} +
+  mv -T -- &quot;$TMP&quot; &quot;$DEST&quot;                    # only a complete, verified copy gets the real name
+  find &quot;$DEST&quot; -type d -exec chmod a-w {} +  # read-only: provided files, not yours to edit
+  echo &quot;Installed and verified: $DEST (release $COMMIT)&quot;
+  ls -lR &quot;$DEST&quot;
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__                        # your own project folder on Mjolnir
+  COMMIT=f8148476474b866eea87275ccf6235a34ae8928d   # the HoloBase release
+  URL=https://raw.githubusercontent.com/biniadec/GreatAuk-LabNotebook/$COMMIT/great-auk/resources/module-04
+  DEST=course_resources/module-04
+  TMP=$DEST.partial
+  SUMS='d94d1e4d71e5d3a6ec45b347197388875676dc3843e3877ba8a5e49db5c8223d  fq_helpers.sh
+908c3531bcd196195f13c876a2ff0d83d0243b00745fdd4b83e2bc770ead8144  lib/pp_lib.sh
+3f4b66a647e902c1121a7e5f8ed728213564c7793f8a2d4aab84447fbcb1e31a  templates/preprocessing_config.sh
+e4ace4f8bd64abbf1c792ce406bfe65aab4110eea7aacd53d63cad2d170a4c9c  templates/preprocess_GH4.sbatch
+e62b64b33d57c58604112c1a7edfe9a706c365d8ce086a31037c7bd786210f8e  templates/preprocess_array.sbatch'
+  same() {                                   # this release, exactly these files, every checksum
+    [ "$(cat "$1/COURSE_COMMIT" 2&gt;/dev/null)" = "$COMMIT" ] || return 1
+    [ "$(cat "$1/SHA256SUMS" 2&gt;/dev/null)" = "$SUMS" ] || return 1
+    [ "$(cd "$1" &amp;&amp; find . ! -type d | sort)" = \
+      "$(printf '%s\n' "$SUMS" | awk '{print "./" $2} END {print "./COURSE_COMMIT"; print "./SHA256SUMS"}' | sort)" ] || return 1
+    ( cd "$1" &amp;&amp; printf '%s\n' "$SUMS" | sha256sum -c --quiet - )
+  }
+  if [ -e "$DEST" ] || [ -L "$DEST" ]; then
+    if same "$DEST"; then echo "Module 04 course resources already installed and verified."; exit 0; fi
+    echo "STOP: $DEST exists but is not this release. Nothing was changed: leave it and contact your supervisor" &gt;&amp;2; exit 1
+  fi
+  if [ -e "$TMP" ]; then                     # left by an interrupted install: never used, start again
+    echo "Removing an unfinished earlier attempt ($TMP)."
+    chmod -R u+w "$TMP"; rm -rf -- "$TMP"
+  fi
+  mkdir -p "$TMP/lib" "$TMP/templates"
+  printf '%s\n' "$SUMS" | while read -r sum f; do
+    wget -q -O "$TMP/$f" "$URL/$f" || { echo "STOP: download failed ($f): run this block again" &gt;&amp;2; exit 1; }
+  done
+  ( cd "$TMP" &amp;&amp; printf '%s\n' "$SUMS" | sha256sum -c - ) \
+    || { echo "STOP: a file doesn't match its checksum; nothing installed. Run this block again; if it happens again, tell your supervisor" &gt;&amp;2; exit 1; }
+  printf '%s\n' "$COMMIT" &gt; "$TMP/COURSE_COMMIT"
+  printf '%s\n' "$SUMS" &gt; "$TMP/SHA256SUMS"
+  find "$TMP" -type f -exec chmod a-w {} +
+  mv -T -- "$TMP" "$DEST"                    # only a complete, verified copy gets the real name
+  find "$DEST" -type d -exec chmod a-w {} +  # read-only: provided files, not yours to edit
+  echo "Installed and verified: $DEST (release $COMMIT)"
+  ls -lR "$DEST"
+)</div>
+              </div>
+            </details>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label check">Check yourself</span>
+            <ul>
+              <li>Did every file report <code>OK</code> before the installation was completed?</li>
+              <li>Does <code>course_resources/module-04/COURSE_COMMIT</code> contain the release number the
+                command printed?</li>
+              <li>Are the installed files read-only (no <code>w</code> in their permissions)?</li>
+            </ul>
+          </div>
+          <div class="exercise-block">
+            <span class="block-label">Reflection</span>
+            <p>Why install into a temporary folder and rename it only after every checksum passes?</p>
+          </div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="The last lines of the command's output, including the release number…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-setup-resources" data-role="complete-checkbox" /><label for="complete-m4-setup-resources">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
@@ -572,13 +715,12 @@
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex03" data-exercise-id="m4-ex03" data-availability="pending">
+        <section class="exercise" id="m4-ex03" data-exercise-id="m4-ex03">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">03</span><h3>Which adapter? Evidence, not assumption</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag needs-qc">Needs GH4 QC</span> <span class="m4-meta-text">New concept: adapter matching is a search with tolerance, and can be wrong in both directions · about 45–60 min, light compute (subset only)</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>ENA records no library protocol, so the adapter must be <strong>inferred from the data</strong>
@@ -628,13 +770,32 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p class="cmd-status"><span class="m4-tag template">Mjolnir template</span> <span class="m4-tag tested">Tested locally</span> The course helpers it calls passed local tests on synthetic data; this command itself has not been run on Mjolnir. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
                 <p>Inside an interactive session. Step 1: make and validate a 1-million-read subset, then count both candidates.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
-  source __COURSE_FILES__/fq_helpers.sh  # the Module 04 course resources on Mjolnir
+  COURSE_FILES=&quot;$PWD/course_resources/module-04&quot;   # the Module 04 course resources (Setup step)
+  ( cd &quot;$COURSE_FILES&quot; 2&gt;/dev/null &amp;&amp; [ &quot;$(cat COURSE_COMMIT)&quot; = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ &quot;$(sha256sum &lt; SHA256SUMS)&quot; = &#x27;a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -&#x27; ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo &quot;STOP: the Module 04 course resources are missing or changed: run the Setup step first&quot; &gt;&amp;2; exit 1; }
+  source &quot;$COURSE_FILES/fq_helpers.sh&quot;
+  mkdir -p analysis/preprocessing/pilot
+  RAW=raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz          # read-only
+  SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
+  [ -e &quot;$SUB&quot; ] || fq_first_n &quot;$RAW&quot; 1000000 &quot;$SUB&quot;                  # reuses the subset if it exists
+  fq_check &quot;$SUB&quot;                                                     # expect: 1000000 complete records
+  for A in AGATCGGAAGAGC CTGTCTCTTATACACATCT; do
+    printf &#x27;%s\t%s\n&#x27; &quot;$A&quot; &quot;$(gzip -dc &quot;$SUB&quot; | awk -v a=&quot;$A&quot; &#x27;NR%4==2 &amp;&amp; index($0,a)&#x27; | wc -l)&quot;
+  done
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__
+  COURSE_FILES="$PWD/course_resources/module-04"   # the Module 04 course resources (Setup step)
+  ( cd "$COURSE_FILES" 2&gt;/dev/null &amp;&amp; [ "$(cat COURSE_COMMIT)" = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ "$(sha256sum &lt; SHA256SUMS)" = 'a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -' ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo "STOP: the Module 04 course resources are missing or changed: run the Setup step first" &gt;&amp;2; exit 1; }
+  source "$COURSE_FILES/fq_helpers.sh"
   mkdir -p analysis/preprocessing/pilot
   RAW=raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz          # read-only
   SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
@@ -645,10 +806,25 @@
   done
 )</div>
                 <p>Step 2: where does your chosen candidate start in the read?</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
   CANDIDATE=__CANDIDATE__                # the best-supported prefix from the counts above
-  case $CANDIDATE in ''|*[!ACGT]*) echo "STOP: set CANDIDATE to a prefix of A, C, G and T first" &gt;&amp;2; exit 1;; esac
+  printf &#x27;%s\n&#x27; &quot;$CANDIDATE&quot; | grep -Eq &#x27;^[ACGT]+$&#x27; \
+    || { echo &quot;STOP: set CANDIDATE to a prefix of A, C, G and T first&quot; &gt;&amp;2; exit 1; }
+  SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
+  POS=analysis/preprocessing/pilot/GH4_adapter_start_positions.txt
+  [ -f &quot;$SUB&quot; ] || { echo &quot;STOP: $SUB not found; run the block above first&quot; &gt;&amp;2; exit 1; }
+  [ ! -e &quot;$POS&quot; ] || { echo &quot;STOP: $POS exists; move it aside first&quot; &gt;&amp;2; exit 1; }
+  # 0-based start = number of read bases before the candidate
+  gzip -dc &quot;$SUB&quot; | awk -v a=&quot;$CANDIDATE&quot; &#x27;NR%4==2 {i=index($0,a); if (i) print i-1}&#x27; \
+    | sort -n | uniq -c &gt; &quot;$POS.tmp&quot;
+  mv &quot;$POS.tmp&quot; &quot;$POS&quot;
+  cat &quot;$POS&quot;
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__
+  CANDIDATE=__CANDIDATE__                # the best-supported prefix from the counts above
+  printf '%s\n' "$CANDIDATE" | grep -Eq '^[ACGT]+$' \
+    || { echo "STOP: set CANDIDATE to a prefix of A, C, G and T first" &gt;&amp;2; exit 1; }
   SUB=analysis/preprocessing/pilot/GH4_first1M.fastq.gz
   POS=analysis/preprocessing/pilot/GH4_adapter_start_positions.txt
   [ -f "$SUB" ] || { echo "STOP: $SUB not found; run the block above first" &gt;&amp;2; exit 1; }
@@ -674,7 +850,7 @@
             <p>Your adapter conclusion rests mostly on which piece of evidence? What one fact from the lab would settle it?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Your adapter conclusion: candidate, evidence, certainty, open questions…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex03" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex03">Can be marked complete once verified</label></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex03" data-role="complete-checkbox" /><label for="complete-m4-ex03">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
@@ -771,13 +947,12 @@
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex05" data-exercise-id="m4-ex05" data-availability="pending">
+        <section class="exercise" id="m4-ex05" data-exercise-id="m4-ex05">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">05</span><h3>Pilot on a GH4 subset</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: test cheaply, on a reproducible subset, before committing · about 60 min hands-on; compute time not measured, note yours</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>A pilot on about a million reads is quick to run and to repeat. Which reads you choose matters:</p>
@@ -812,13 +987,38 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p class="cmd-status"><span class="m4-tag tested">Tested on Mjolnir</span> Run on Mjolnir in December 2026 on GH4, with real values in place of the placeholders and a real tool command in place of the <code>EDIT ME</code> line. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
                 <p>Inside an interactive session or a short job (<a href="../../module-00/index.html">Module 00</a>). The <code>EDIT ME</code> line is where your own tool command goes: this course doesn't prescribe a tool or its settings.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
-  source __COURSE_FILES__/fq_helpers.sh
+  COURSE_FILES=&quot;$PWD/course_resources/module-04&quot;   # the Module 04 course resources (Setup step)
+  ( cd &quot;$COURSE_FILES&quot; 2&gt;/dev/null &amp;&amp; [ &quot;$(cat COURSE_COMMIT)&quot; = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ &quot;$(sha256sum &lt; SHA256SUMS)&quot; = &#x27;a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -&#x27; ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo &quot;STOP: the Module 04 course resources are missing or changed: run the Setup step first&quot; &gt;&amp;2; exit 1; }
+  source &quot;$COURSE_FILES/fq_helpers.sh&quot;
+  K=__K__                                # every K-th read; 26,466,100 / K reads in the subset
+  LABEL=__LABEL__                        # a short name for this combination of settings
+  TOOL_MODULE=__TOOL_MODULE__/__VERSION__
+  case &quot;$K $LABEL $TOOL_MODULE&quot; in *__*) echo &quot;STOP: fill in the placeholders first (the __NAMES__ above)&quot; &gt;&amp;2; exit 1;; esac
+  mkdir -p analysis/preprocessing/pilot
+  RAW=raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz          # read-only
+  SUB=analysis/preprocessing/pilot/GH4_every${K}th.fastq.gz
+  [ -e &quot;$SUB&quot; ] || fq_every_kth &quot;$RAW&quot; &quot;$K&quot; &quot;$SUB&quot;
+  fq_check &quot;$SUB&quot;
+  OUT=analysis/preprocessing/pilot/GH4_pilot_${LABEL}.processed.fastq.gz
+  [ ! -e &quot;$OUT&quot; ] || { echo &quot;STOP: $OUT exists; choose a new LABEL&quot; &gt;&amp;2; exit 1; }
+  module load &quot;$TOOL_MODULE&quot;
+  echo &quot;EDIT ME: replace this line with your tool command (read &quot;$SUB&quot;, write &quot;$OUT&quot; and its report next to it, settings from your decision record)&quot; &gt;&amp;2; exit 1
+  fq_check &quot;$OUT&quot;
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__
+  COURSE_FILES="$PWD/course_resources/module-04"   # the Module 04 course resources (Setup step)
+  ( cd "$COURSE_FILES" 2&gt;/dev/null &amp;&amp; [ "$(cat COURSE_COMMIT)" = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ "$(sha256sum &lt; SHA256SUMS)" = 'a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -' ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo "STOP: the Module 04 course resources are missing or changed: run the Setup step first" &gt;&amp;2; exit 1; }
+  source "$COURSE_FILES/fq_helpers.sh"
   K=__K__                                # every K-th read; 26,466,100 / K reads in the subset
   LABEL=__LABEL__                        # a short name for this combination of settings
   TOOL_MODULE=__TOOL_MODULE__/__VERSION__
@@ -849,17 +1049,16 @@
             <p>What in the pilot report surprised you, given your Exercise 01 findings?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Subset method, K or N, pilot counts, real run time…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex05" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex05">Can be marked complete once verified</label></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex05" data-role="complete-checkbox" /><label for="complete-m4-ex05">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex06" data-exercise-id="m4-ex06" data-availability="pending">
+        <section class="exercise" id="m4-ex06" data-exercise-id="m4-ex06">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">06</span><h3>What did processing do to the reads?</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-tag needs-qc">Needs GH4 QC</span> <span class="m4-tag sim">Simulated (Lab)</span> <span class="m4-meta-text">New concept: judging settings by their effect: retention and lengths · about 60 min, light compute</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>Two questions:</p>
@@ -906,10 +1105,21 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <p class="cmd-status"><span class="m4-tag tested">Tested on Mjolnir</span> Run on Mjolnir in December 2026 on GH4, with real values in place of the placeholders and a real tool command in place of the <code>EDIT ME</code> line. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
+                <div class="command-block" data-command="( set -euo pipefail
+  cd __PROJECT_ROOT__
+  LABEL=__LABEL__                        # the pilot you want to inspect (Exercise 05)
+  case $LABEL in *__*) echo &quot;STOP: fill in the placeholders first (the __NAMES__ above)&quot; &gt;&amp;2; exit 1;; esac
+  IN=analysis/preprocessing/pilot/GH4_pilot_${LABEL}.processed.fastq.gz
+  HIST=analysis/preprocessing/pilot/GH4_pilot_${LABEL}.lengths.txt
+  [ -f &quot;$IN&quot; ] || { echo &quot;STOP: $IN not found&quot; &gt;&amp;2; exit 1; }
+  [ ! -e &quot;$HIST&quot; ] || { echo &quot;STOP: $HIST exists&quot; &gt;&amp;2; exit 1; }
+  gzip -dc &quot;$IN&quot; | awk &#x27;NR%4==2 {print length($0)}&#x27; | sort -n | uniq -c &gt; &quot;$HIST.tmp&quot;
+  mv &quot;$HIST.tmp&quot; &quot;$HIST&quot;
+  cat &quot;$HIST&quot;
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__
   LABEL=__LABEL__                        # the pilot you want to inspect (Exercise 05)
   case $LABEL in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
@@ -936,7 +1146,7 @@
             <p>Which one number from the pilot would you show your supervisor first, and why?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Retention, discard reasons, what the one changed setting did…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex06" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex06">Can be marked complete once verified</label></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex06" data-role="complete-checkbox" /><label for="complete-m4-ex06">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
@@ -1012,13 +1222,12 @@
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex08" data-exercise-id="m4-ex08" data-availability="pending">
+        <section class="exercise" id="m4-ex08" data-exercise-id="m4-ex08">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">08</span><h3>Full GH4 preprocessing as a reproducible job</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: a reproducible job you can trust, and how to read its status · about 45 min of filling in and reading logs; run time not measured, record yours</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>The full GH4 file is processed as a <strong>batch job</strong>. The course provides the machinery
@@ -1054,7 +1263,7 @@
                 <ul>
                   <li><strong>Why not trust the <code>.done</code> marker alone?</strong> A marker says a job once finished, not that the file is still intact, nor that it was made with today's approved settings. Checking the checksum, the FASTQ structure and the provenance catches files that were damaged, edited, copied from another run or made with old settings.</li>
                   <li><strong>Why a temporary file?</strong> If the job dies mid-write, a half-written file with the final name would look like a result. Leftover temporary files are reported and never used.</li>
-                  <li><strong>Resources are guesses until measured.</strong> Check <code>seff</code> afterwards and adjust next time.</li>
+                  <li><strong>Resources are guesses until measured.</strong> Check what the job actually used afterwards (its logs, and <code>seff</code> where the cluster provides it) and adjust next time.</li>
                 </ul>
               </div>
             </details>
@@ -1063,8 +1272,8 @@
             <span class="block-label">Task</span>
             <ol>
               <li>Copy <code>templates/preprocessing_config.sh</code> to <code>metadata/preprocessing_config.sh</code> and fill it in from your decision record. The approval is never written in this file: your supervisor records it separately after Exercise 10.</li>
-              <li>Copy <code>templates/preprocess_GH4.sbatch</code> to <code>jobs/</code>, fill in partition, QoS, resources and the course-files path, then submit from your project root.</li>
-              <li>Read both logs. Which status did the job report, and what did it do? Record <code>seff</code>.</li>
+              <li>Copy <code>templates/preprocess_GH4.sbatch</code> to <code>jobs/</code> (the course-files path is filled in for you), fill in partition, QoS and resources, then submit from your project root.</li>
+              <li>Read both logs. Which status did the job report, and what did it do? Record the job ID (and the <code>seff</code> summary, if the block shows one).</li>
             </ol>
           </div>
           <div class="exercise-block">
@@ -1073,23 +1282,52 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
-                <p>Step 1: copy the two templates (an existing file is never overwritten; your copies are made
-                  writable, as the course files themselves are read-only). Then edit both files.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <p class="cmd-status"><span class="m4-tag template">Mjolnir template</span> <span class="m4-tag tested">Tested locally</span> The course helpers it calls passed local tests on synthetic data; this command itself has not been run on Mjolnir. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
+                <p>Step 1: copy the two templates from your installed course resources (an existing file is never
+                  overwritten; your copies are made writable, as the course resources themselves are read-only,
+                  and the course-files path in the batch script is filled in for you). Then edit both files.</p>
+                <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
-  COURSE_FILES=__COURSE_FILES__          # the Module 04 course resources on Mjolnir
-  [ -d "$COURSE_FILES/templates" ] || { echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1; }
+  COURSE_FILES=&quot;$PWD/course_resources/module-04&quot;   # the Module 04 course resources (Setup step)
+  ( cd &quot;$COURSE_FILES&quot; 2&gt;/dev/null &amp;&amp; [ &quot;$(cat COURSE_COMMIT)&quot; = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ &quot;$(sha256sum &lt; SHA256SUMS)&quot; = &#x27;a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -&#x27; ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo &quot;STOP: the Module 04 course resources are missing or changed: run the Setup step first&quot; &gt;&amp;2; exit 1; }
+  case $COURSE_FILES in *&#x27;|&#x27;*|*&#x27;&amp;&#x27;*|*&#x27;\&#x27;*) echo &quot;STOP: unusual characters in $COURSE_FILES; tell your supervisor&quot; &gt;&amp;2; exit 1;; esac
   mkdir -p jobs metadata
   for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
-    if [ -e "$f" ]; then echo "kept your existing $f (not overwritten)"
-    else cp "$COURSE_FILES/templates/$(basename "$f")" "$f" &amp;&amp; chmod u+w "$f" &amp;&amp; echo "copied $f: now edit it"; fi
+    if [ -e &quot;$f&quot; ]; then echo &quot;kept your existing $f (not overwritten)&quot;; continue; fi
+    # your own copy: the course-files path is filled in for you; the copy is made writable
+    sed &quot;s|^COURSE_FILES=[^ ]*|COURSE_FILES=$COURSE_FILES|&quot; &quot;$COURSE_FILES/templates/$(basename &quot;$f&quot;)&quot; &gt; &quot;$f.tmp&quot;
+    chmod u+w &quot;$f.tmp&quot; &amp;&amp; mv &quot;$f.tmp&quot; &quot;$f&quot; &amp;&amp; echo &quot;copied $f: now edit it&quot;
+  done
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__
+  COURSE_FILES="$PWD/course_resources/module-04"   # the Module 04 course resources (Setup step)
+  ( cd "$COURSE_FILES" 2&gt;/dev/null &amp;&amp; [ "$(cat COURSE_COMMIT)" = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ "$(sha256sum &lt; SHA256SUMS)" = 'a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -' ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo "STOP: the Module 04 course resources are missing or changed: run the Setup step first" &gt;&amp;2; exit 1; }
+  case $COURSE_FILES in *'|'*|*'&amp;'*|*'\'*) echo "STOP: unusual characters in $COURSE_FILES; tell your supervisor" &gt;&amp;2; exit 1;; esac
+  mkdir -p jobs metadata
+  for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
+    if [ -e "$f" ]; then echo "kept your existing $f (not overwritten)"; continue; fi
+    # your own copy: the course-files path is filled in for you; the copy is made writable
+    sed "s|^COURSE_FILES=[^ ]*|COURSE_FILES=$COURSE_FILES|" "$COURSE_FILES/templates/$(basename "$f")" &gt; "$f.tmp"
+    chmod u+w "$f.tmp" &amp;&amp; mv "$f.tmp" "$f" &amp;&amp; echo "copied $f: now edit it"
   done
 )</div>
                 <p>Step 2: check for leftover placeholders, then submit. It refuses to submit while any remain.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
+  cd __PROJECT_ROOT__
+  for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
+    [ -f &quot;$f&quot; ] || { echo &quot;STOP: $f not found; run the block above first&quot; &gt;&amp;2; exit 1; }
+  done
+  if grep -n -e &#x27;__[A-Z_]*__&#x27; -e &#x27;EDIT ME&#x27; metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; then
+    echo &quot;STOP: the lines above still contain placeholders; fill them in first&quot; &gt;&amp;2; exit 1
+  fi
+  sbatch jobs/preprocess_GH4.sbatch
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
   cd __PROJECT_ROOT__
   for f in metadata/preprocessing_config.sh jobs/preprocess_GH4.sbatch; do
     [ -f "$f" ] || { echo "STOP: $f not found; run the block above first" &gt;&amp;2; exit 1; }
@@ -1100,14 +1338,32 @@
   sbatch jobs/preprocess_GH4.sbatch
 )</div>
                 <p>Step 3, after the job has finished: read the logs, the provenance and the efficiency report.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
   JOBID=__JOBID__                        # the number sbatch printed
-  case $JOBID in ''|*[!0-9]*) echo "STOP: set JOBID to the job number first" &gt;&amp;2; exit 1;; esac
+  printf &#x27;%s\n&#x27; &quot;$JOBID&quot; | grep -Eq &#x27;^[0-9]+$&#x27; \
+    || { echo &quot;STOP: set JOBID to the job number first&quot; &gt;&amp;2; exit 1; }
+  less &quot;jobs/preprocess_GH4-$JOBID.out&quot; &quot;jobs/preprocess_GH4-$JOBID.err&quot; || true
+  cat processed_reads/great_auk/SRR32500061/provenance.tsv \
+    || echo &quot;No provenance.tsv: the job did not finish. Read both logs above.&quot; &gt;&amp;2
+  if command -v seff &gt;/dev/null 2&gt;&amp;1; then
+    seff &quot;$JOBID&quot;                        # useful whether the job succeeded or failed
+  else
+    echo &quot;Note: seff is not available on Mjolnir; use the job logs and recorded job ID for this exercise.&quot;
+  fi
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__
+  JOBID=__JOBID__                        # the number sbatch printed
+  printf '%s\n' "$JOBID" | grep -Eq '^[0-9]+$' \
+    || { echo "STOP: set JOBID to the job number first" &gt;&amp;2; exit 1; }
   less "jobs/preprocess_GH4-$JOBID.out" "jobs/preprocess_GH4-$JOBID.err" || true
   cat processed_reads/great_auk/SRR32500061/provenance.tsv \
     || echo "No provenance.tsv: the job did not finish. Read both logs above." &gt;&amp;2
-  seff "$JOBID"                          # useful whether the job succeeded or failed
+  if command -v seff &gt;/dev/null 2&gt;&amp;1; then
+    seff "$JOBID"                        # useful whether the job succeeded or failed
+  else
+    echo "Note: seff is not available on Mjolnir; use the job logs and recorded job ID for this exercise."
+  fi
 )</div>
               </div>
             </details>
@@ -1124,18 +1380,17 @@
             <span class="block-label">Reflection</span>
             <p>If someone re-ran this in a year, what in <code>provenance.tsv</code> would help them reproduce, or explain, a different result?</p>
           </div>
-          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Job ID, reported status, seff, anything the logs said…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex08" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex08">Can be marked complete once verified</label></div>
+          <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Job ID, reported status, anything the logs said…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex08" data-role="complete-checkbox" /><label for="complete-m4-ex08">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
-        <section class="exercise" id="m4-ex09" data-exercise-id="m4-ex09" data-availability="pending">
+        <section class="exercise" id="m4-ex09" data-exercise-id="m4-ex09">
           <div class="exercise-header">
             <div class="exercise-title"><span class="exercise-number">09</span><h3>Raw versus processed QC</h3></div>
             <span class="exercise-complete-badge">✓ Complete</span>
           </div>
           <p class="m4-meta"><span class="m4-tag real">Real data</span> <span class="m4-meta-text">New concept: confirm processing did what you intended, and nothing else · about 30–45 min, light compute</span></p>
-          <div class="m4-availability" data-role="availability" role="note"><p><span class="m4-tag pending">Awaiting dataset/HPC verification</span></p><p>This practical exercise depends on GH4 QC observations, Mjolnir tools and settings, or cluster resources that haven't been verified yet. Read it and prepare your answers in Notes, but <strong>don't run its commands yet</strong>. It can be marked complete once it has been verified.</p></div>
           <div class="exercise-block">
             <span class="block-label">Concept</span>
             <p>Re-run QC on the processed GH4 reads and compare them with the raw QC in one MultiQC report:
@@ -1168,18 +1423,38 @@
           </div>
           <div class="exercise-block">
             <details class="reveal">
-              <summary>Preview command template (not runnable yet)</summary>
+              <summary>Show command template</summary>
               <div class="reveal-body">
-                <p class="cmd-status"><span class="m4-tag pending">Preview only</span> <span class="m4-tag template">Mjolnir template</span> Not runnable yet: shown so you can see what is coming. Its <code>__NAME__</code> placeholders can't be filled in until the Mjolnir tools, paths and resources have been verified, so there is no Copy button.</p>
+                <p class="cmd-status"><span class="m4-tag tested">Tested on Mjolnir</span> Run on Mjolnir in December 2026 with these module versions, loaded in this order. Replace every <code>__NAME__</code> placeholder first; until you do, the block stops before doing anything.</p>
                 <p>Inside an interactive session (<a href="../../module-00/index.html">Module 00</a>). FastQC
                   needs Perl and Java, so the block loads <code>perl</code>, <code>openjdk</code>,
                   <code>fastqc</code> and <code>multiqc</code> in that order. Perl may warn
                   <code>Setting locale failed</code> (for example about <code>LANG=en_DK.UTF-8</code>):
                   that warning is harmless and doesn't stop the block.</p>
-                <div class="command-block is-preview">( set -euo pipefail
+                <div class="command-block" data-command="( set -euo pipefail
   cd __PROJECT_ROOT__
   CPUS=__CPUS__                          # the CPUs of your interactive session
-  case $CPUS in ''|*[!0-9]*) echo "STOP: set CPUS to a whole number first" &gt;&amp;2; exit 1;; esac
+  printf &#x27;%s\n&#x27; &quot;$CPUS&quot; | grep -Eq &#x27;^[0-9]+$&#x27; \
+    || { echo &quot;STOP: set CPUS to a whole number first&quot; &gt;&amp;2; exit 1; }
+  IN=processed_reads/great_auk/SRR32500061/SRR32500061_GH4.processed.fastq.gz
+  [ -e processed_reads/great_auk/SRR32500061/.done ] || { echo &quot;STOP: GH4 has not finished processing (Exercise 08)&quot; &gt;&amp;2; exit 1; }
+  [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ] \
+    || { echo &quot;STOP: processed FastQC report exists already; move it aside first&quot; &gt;&amp;2; exit 1; }
+  [ -f analysis/raw_qc/fastqc/SRR32500061_fastqc.zip ] \
+    || { echo &quot;STOP: the raw GH4 FastQC report from Module 03 is missing (analysis/raw_qc/fastqc/)&quot; &gt;&amp;2; exit 1; }
+  module load perl/5.38.0                # FastQC needs Perl and Java loaded first, in this order
+  module load openjdk/17.0.8
+  module load fastqc/0.12.1
+  module load multiqc/1.33
+  mkdir -p analysis/processed_qc/fastqc analysis/processed_qc/multiqc
+  fastqc -t &quot;$CPUS&quot; -o analysis/processed_qc/fastqc &quot;$IN&quot;
+  multiqc -o analysis/processed_qc/multiqc \
+    analysis/raw_qc/fastqc/SRR32500061_fastqc.zip analysis/processed_qc/fastqc
+)"><button class="copy-btn" type="button" aria-label="Copy command">Copy</button>( set -euo pipefail
+  cd __PROJECT_ROOT__
+  CPUS=__CPUS__                          # the CPUs of your interactive session
+  printf '%s\n' "$CPUS" | grep -Eq '^[0-9]+$' \
+    || { echo "STOP: set CPUS to a whole number first" &gt;&amp;2; exit 1; }
   IN=processed_reads/great_auk/SRR32500061/SRR32500061_GH4.processed.fastq.gz
   [ -e processed_reads/great_auk/SRR32500061/.done ] || { echo "STOP: GH4 has not finished processing (Exercise 08)" &gt;&amp;2; exit 1; }
   [ ! -e analysis/processed_qc/fastqc/SRR32500061_GH4.processed_fastqc.html ] \
@@ -1210,7 +1485,7 @@
             <p>If raw and processed QC looked almost identical, what would that tell you?</p>
           </div>
           <div class="exercise-block"><span class="block-label notes">Notes / questions</span><textarea class="notes-textarea" data-role="notes" placeholder="Each changed module: intended, expected, or surprise…"></textarea><div class="notes-save-status" data-role="notes-status"></div></div>
-          <div class="completion-row"><input type="checkbox" id="complete-m4-ex09" data-role="complete-checkbox" disabled aria-disabled="true" /><label for="complete-m4-ex09">Can be marked complete once verified</label></div>
+          <div class="completion-row"><input type="checkbox" id="complete-m4-ex09" data-role="complete-checkbox" /><label for="complete-m4-ex09">Mark this exercise complete</label></div>
         </section>
 
         <!-- ============================================================ -->
@@ -1236,7 +1511,7 @@
               <li>Pilot and full-GH4 results: retention and discard reasons, length histogram with its limits, raw-vs-processed QC (Exercises 06, 08, 09).</li>
               <li>How terminal damage is protected (Exercise 07).</li>
               <li>Any library that may need different handling, from the 13-library MultiQC, with your proposal.</li>
-              <li>Scaling plan: the provided array job, one folder per run, resources from GH4's <code>seff</code>.
+              <li>Scaling plan: the provided array job, one folder per run, resources from GH4's job (its logs, and <code>seff</code> where available).
                 <ul>
                   <li><strong>If approved as is:</strong> leave <code>metadata/preprocessing_config.sh</code> exactly as it is; GH4 stays DONE and is skipped.</li>
                   <li><strong>If approved with changes:</strong> the config changes, so GH4 reports STALE. Agree with your supervisor to move GH4's folder aside and reprocess it with the approved settings.</li>
@@ -1309,17 +1584,26 @@
                 <p>Step 1: copy the array template (never overwrites), then edit it.</p>
                 <div class="command-block is-preview">( set -euo pipefail
   cd __PROJECT_ROOT__
-  COURSE_FILES=__COURSE_FILES__
-  [ -d "$COURSE_FILES/templates" ] || { echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1; }
-  if [ -e jobs/preprocess_array.sbatch ]; then echo "kept your existing jobs/preprocess_array.sbatch"
-  else cp "$COURSE_FILES/templates/preprocess_array.sbatch" jobs/ &amp;&amp; chmod u+w jobs/preprocess_array.sbatch &amp;&amp; echo "copied jobs/preprocess_array.sbatch: now edit it"; fi
+  COURSE_FILES="$PWD/course_resources/module-04"   # the Module 04 course resources (Setup step)
+  ( cd "$COURSE_FILES" 2&gt;/dev/null &amp;&amp; [ "$(cat COURSE_COMMIT)" = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ "$(sha256sum &lt; SHA256SUMS)" = 'a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -' ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo "STOP: the Module 04 course resources are missing or changed: run the Setup step first" &gt;&amp;2; exit 1; }
+  case $COURSE_FILES in *'|'*|*'&amp;'*|*'\'*) echo "STOP: unusual characters in $COURSE_FILES; tell your supervisor" &gt;&amp;2; exit 1;; esac
+  f=jobs/preprocess_array.sbatch
+  if [ -e "$f" ]; then echo "kept your existing $f"; exit 0; fi
+  mkdir -p jobs
+  sed "s|^COURSE_FILES=[^ ]*|COURSE_FILES=$COURSE_FILES|" "$COURSE_FILES/templates/preprocess_array.sbatch" &gt; "$f.tmp"
+  chmod u+w "$f.tmp" &amp;&amp; mv "$f.tmp" "$f" &amp;&amp; echo "copied $f: now edit it"
 )</div>
                 <p>Step 2: check and submit. It refuses while placeholders remain, and unless your supervisor's approval record names your exact config.</p>
                 <div class="command-block is-preview">( set -euo pipefail
   cd __PROJECT_ROOT__
-  COURSE_FILES=__COURSE_FILES__
+  COURSE_FILES="$PWD/course_resources/module-04"   # the Module 04 course resources (Setup step)
+  ( cd "$COURSE_FILES" 2&gt;/dev/null &amp;&amp; [ "$(cat COURSE_COMMIT)" = f8148476474b866eea87275ccf6235a34ae8928d ] \
+      &amp;&amp; [ "$(sha256sum &lt; SHA256SUMS)" = 'a5ad8324ee32fd1015ca7897b62a9ba2d5e0f8a9d2de366d38e6f181eceed8fb  -' ] &amp;&amp; sha256sum -c --quiet SHA256SUMS ) \
+    || { echo "STOP: the Module 04 course resources are missing or changed: run the Setup step first" &gt;&amp;2; exit 1; }
   APPROVAL_RECORD=__APPROVAL_RECORD__    # the path your supervisor gave you after Exercise 10
-  case "$COURSE_FILES $APPROVAL_RECORD" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
+  case "$APPROVAL_RECORD" in *__*) echo "STOP: fill in the placeholders first (the __NAMES__ above)" &gt;&amp;2; exit 1;; esac
   for f in metadata/preprocessing_config.sh jobs/preprocess_array.sbatch; do
     [ -f "$f" ] || { echo "STOP: $f not found" &gt;&amp;2; exit 1; }
   done
@@ -1397,7 +1681,7 @@
     </main>
   </div>
 
-  <script src="../../js/modules-data.js?v=holobase-8"></script>
+  <script src="../../js/modules-data.js?v=holobase-9"></script>
   <script src="../../js/projects-data.js?v=holobase-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-client.js?v=holobase-1"></script>
