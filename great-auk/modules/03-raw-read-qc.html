@@ -303,7 +303,9 @@ ACTGACTGACTGGGTTCAGCTAGCATCGATCGTAGCTAGCATCGATCG...</pre>
                 <div class="command-block" data-command="srun --partition=cpuqueue --qos=normal --nodes=1 --cpus-per-task=2 --mem-per-cpu=2G --time=01:00:00 --pty bash
 
 module avail fastqc
-module load fastqc/<version>
+module load perl/5.38.0
+module load openjdk/17.0.8
+module load fastqc/0.12.1
 
 mkdir -p analysis/raw_qc/fastqc
 fastqc -o analysis/raw_qc/fastqc raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz
@@ -313,14 +315,16 @@ srun --partition=cpuqueue --qos=normal --nodes=1 --cpus-per-task=2 --mem-per-cpu
 
 # once you have a shell on a compute node
 module avail fastqc
-module load fastqc/&lt;version&gt;
+module load perl/5.38.0
+module load openjdk/17.0.8
+module load fastqc/0.12.1
 
 mkdir -p analysis/raw_qc/fastqc
 fastqc -o analysis/raw_qc/fastqc raw_reads/great_auk/SRR32500061/SRR32500061.fastq.gz
 
 # leave the interactive session when done
 exit</div>
-                <p class="placeholder-note">Replace <code>&lt;version&gt;</code> with whatever <code>module avail fastqc</code> actually shows you.</p>
+                <p class="placeholder-note">On Mjolnir, FastQC needs Perl and Java loaded first, in this order, one module per line; these are the versions tested on Mjolnir.</p>
               </div>
             </details>
           </div>
@@ -507,7 +511,9 @@ scp &lt;KU-ID&gt;@mjolnirgate.unicph.domain:/full/path/to/analysis/raw_qc/fastqc
 #SBATCH --error=analysis/raw_qc/fastqc_all-%j.err
 
 module purge
-module load fastqc/<version>
+module load perl/5.38.0
+module load openjdk/17.0.8
+module load fastqc/0.12.1
 
 mkdir -p analysis/raw_qc/fastqc
 fastqc -t 8 -o analysis/raw_qc/fastqc raw_reads/great_auk/*/*.fastq.gz
@@ -526,7 +532,9 @@ sbatch fastqc_all.sbatch"><button class="copy-btn" type="button" aria-label="Cop
 #SBATCH --error=analysis/raw_qc/fastqc_all-%j.err
 
 module purge
-module load fastqc/&lt;version&gt;
+module load perl/5.38.0
+module load openjdk/17.0.8
+module load fastqc/0.12.1
 
 mkdir -p analysis/raw_qc/fastqc
 fastqc -t 8 -o analysis/raw_qc/fastqc raw_reads/great_auk/*/*.fastq.gz
