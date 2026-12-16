@@ -325,6 +325,7 @@ fastqc -o analysis/raw_qc/fastqc raw_reads/great_auk/SRR32500061/SRR32500061.fas
 # leave the interactive session when done
 exit</div>
                 <p class="placeholder-note">On Mjolnir, FastQC needs Perl and Java loaded first, in this order, one module per line; these are the versions tested on Mjolnir.</p>
+                <p class="placeholder-note">A warning starting <code>perl: warning: Setting locale failed.</code> may appear on Mjolnir. It is harmless and FastQC still runs normally.</p>
               </div>
             </details>
           </div>
@@ -542,6 +543,7 @@ EOF
 
 sbatch fastqc_all.sbatch</div>
                 <p class="placeholder-note"><code>-t 8</code> processes up to 8 files simultaneously — all 13 will still complete in one job, just with a short queue of 5 once the first 8 are underway.</p>
+                <p class="placeholder-note">A warning starting <code>perl: warning: Setting locale failed.</code> may appear on Mjolnir. It is harmless and FastQC still runs normally.</p>
               </div>
             </details>
           </div>
